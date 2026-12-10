@@ -15,10 +15,11 @@
     </div>
     @include('keuangan.periode-filter')
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <form method="GET" class="flex flex-col items-center justify-between gap-3 border-b border-slate-100 p-4 sm:flex-row sm:p-5">
+        <form novalidate method="GET" class="flex flex-col items-center justify-between gap-3 border-b border-slate-100 p-4 sm:flex-row sm:p-5">
             @if ($scope['selected'] !== null)<input type="hidden" name="periode_id" value="{{ $scope['selected'] }}">@endif
             @if ($filters['jenis'] ?? null)<input type="hidden" name="jenis" value="{{ $filters['jenis'] }}">@endif
             <label class="relative w-full sm:w-80"><span class="sr-only">Cari transaksi atau kategori</span><i data-lucide="search" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i><input id="cariTransaksi" name="q" type="search" maxlength="100" value="{{ $filters['q'] ?? '' }}" placeholder="Cari transaksi atau keterangan..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600 sm:text-sm"></label>
+            <x-field-error name="q" />
             <button type="submit" class="rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Cari</button>
         </form>
         <p class="px-4 py-3 text-xs text-slate-500">Filter jenis dan pencarian membatasi tabel; ringkasan tetap menunjukkan seluruh arus kas periode terpilih.</p>
@@ -47,11 +48,12 @@
             @include('admin.transaksi.form', ['modalId' => 'modal-transaksi-edit-'.$transaction['id'], 'record' => $transaction['record'], 'periodId' => $transaction['period_id']])
         </x-keuangan-modal>
         <x-keuangan-modal :id="'modal-transaksi-hapus-'.$transaction['id']" title="Hapus transaksi manual">
-            <form method="POST" action="{{ route('admin.transaksi.destroy', ['transaksi' => $transaction['id']] + $filters) }}" class="space-y-4">
+            <form novalidate method="POST" action="{{ route('admin.transaksi.destroy', ['transaksi' => $transaction['id']] + $filters) }}" class="space-y-4">
                 @csrf @method('DELETE')
                 <input type="hidden" name="_modal" value="modal-transaksi-hapus-{{ $transaction['id'] }}">
                 <p class="text-sm text-slate-600">Arsipkan transaksi <strong>{{ $transaction['description'] }}</strong> sebesar <strong>{{ $transaction['amount'] }}</strong> pada {{ $transaction['date'] }}? Transaksi tidak lagi dihitung dalam saldo aktif. Riwayat tersimpan.</p>
                 <label class="flex items-start gap-3 text-sm"><input name="konfirmasi" type="checkbox" value="1" required class="mt-1 rounded border-slate-300 accent-brand-600"><span>Saya mengonfirmasi penghapusan transaksi manual ini.</span></label>
+                <x-field-error name="konfirmasi" :context="'modal-transaksi-hapus-'.$transaction['id']" />
                 <div class="flex justify-end gap-3"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold">Batal</button><button type="submit" class="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-rose-700">Hapus transaksi</button></div>
             </form>
         </x-keuangan-modal>

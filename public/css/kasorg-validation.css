@@ -1,0 +1,23 @@
+/* Hanya state validasi; tidak mengubah layout atau kontrol yang valid. */
+.ko-field-error {
+    display: block;
+    color: #b91c1c;
+    font-size: .75rem;
+    line-height: 1.5;
+    margin-top: .375rem;
+    font-weight: 400;
+    white-space: normal;
+}
+form [aria-invalid="true"] {
+    border-color: #dc2626 !important;
+    outline-color: #dc2626;
+}
+form [aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 .2rem rgb(220 38 38 / 12%);
+}
+
+/* Sisakan ruang tombol mata; pesan dan border invalid tetap ditampilkan. */
+form input.is-invalid[autocomplete="new-password"],
+form input.is-invalid[autocomplete="current-password"] {
+    background-image: none;
+}

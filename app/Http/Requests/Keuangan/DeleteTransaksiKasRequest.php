@@ -26,4 +26,11 @@ class DeleteTransaksiKasRequest extends KeuanganRequest
     {
         return route('admin.transaksi', Arr::only($this->query(), ['periode_id', 'jenis', 'q', 'page']));
     }
+
+    protected function prepareForValidation(): void
+    {
+        $modal = 'modal-transaksi-hapus-'.$this->route('transaksi')->getKey();
+        $this->merge(['_modal' => $modal]);
+        request()->merge(['_modal' => $modal]);
+    }
 }

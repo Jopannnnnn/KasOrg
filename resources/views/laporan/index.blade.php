@@ -6,7 +6,7 @@
         <div class="min-w-0 flex-1 basis-80"><h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Laporan keuangan</h2><p class="mt-0.5 text-xs text-slate-500 sm:text-sm">Rekapitulasi kondisi keuangan organisasi secara lengkap dan transparan.</p></div>
         <div id="aksi-laporan" class="flex w-full flex-col gap-3 sm:ml-auto sm:w-auto sm:shrink-0 sm:flex-row sm:items-center">
             @include('laporan.periode-filter')
-            <form method="GET" action="{{ route($role.'.laporan.pdf') }}" class="shrink-0">
+            <form novalidate method="GET" action="{{ route($role.'.laporan.pdf') }}" class="shrink-0">
                 @if ($scope['selected'] !== null)<input type="hidden" name="periode_id" value="{{ $scope['selected'] }}">@endif
                 <button id="unduhLaporan" type="submit" aria-describedby="status-pdf" class="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-brand-600/20 transition hover:bg-brand-700 sm:w-auto sm:text-sm"><i data-lucide="download" class="h-4 w-4 shrink-0"></i>Unduh PDF</button>
                 <span id="status-pdf" class="sr-only">Unduh PDF berisi seluruh transaksi sah pada periode yang sedang ditampilkan, bukan hanya halaman tabel ini.</span>

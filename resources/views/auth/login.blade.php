@@ -58,7 +58,7 @@
                 <p class="ko-mb-4 ko-text-xs ko-text-slate-500" role="note">Preview lokal: formulir ini tidak melakukan autentikasi.</p>
             @endif
 
-            <form class="ko-space-y-5" method="POST" action="{{ route($isPreview ? 'ui-preview.login' : 'login.store') }}" @if ($isPreview) onsubmit="return false" @endif>
+            <form novalidate class="ko-space-y-5" method="POST" action="{{ route($isPreview ? 'ui-preview.login' : 'login.store') }}" @if ($isPreview) onsubmit="return false" @endif>
                 @unless ($isPreview)
                     @csrf
                 @endunless

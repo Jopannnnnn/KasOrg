@@ -1,4 +1,4 @@
-<form method="GET" class="flex flex-wrap items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm sm:self-auto">
+<form novalidate method="GET" class="flex flex-wrap items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm sm:self-auto">
     <i data-lucide="calendar" class="h-4 w-4 text-slate-500"></i>
     <label for="periode-kas" class="sr-only">Periode keuangan</label>
     <select id="periode-kas" name="periode_id" class="max-w-full rounded-lg border-0 bg-white py-1 text-xs focus:ring-2 focus:ring-brand-600">

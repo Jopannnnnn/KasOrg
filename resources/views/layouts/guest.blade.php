@@ -16,6 +16,9 @@
 <body class="kasorg-bootstrap ko-guest d-flex min-vh-100 align-items-center justify-content-center @yield('body-class')">
     @yield('content')
 
+    @if (request()->routeIs('login', 'login.store', 'ui-preview.login'))
+        @include('components.form-validation')
+    @endif
     @stack('scripts')
     <script>
         window.addEventListener('load', () => {

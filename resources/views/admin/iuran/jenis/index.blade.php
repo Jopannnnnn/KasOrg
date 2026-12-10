@@ -16,7 +16,7 @@
     </div>
     <x-bootstrap.feedback />
     <section class="ko-jenis-table-panel card overflow-hidden ko-radius-card border ko-border-slate-200 bg-white shadow-sm">
-        <form method="GET" action="{{ route('admin.iuran.jenis.index') }}" class="ko-jenis-filter d-flex flex-column ko-gap-3 border-bottom ko-border-slate-100 ko-p-4 ko-sm-flex-row">
+        <form novalidate method="GET" action="{{ route('admin.iuran.jenis.index') }}" class="ko-jenis-filter d-flex flex-column ko-gap-3 border-bottom ko-border-slate-100 ko-p-4 ko-sm-flex-row">
             <input name="q" value="{{ $filters['q'] ?? '' }}" maxlength="100" placeholder="Cari nama atau deskripsi..." aria-label="Pencarian jenis iuran" class="form-control ko-min-width-zero flex-grow-1 ko-radius-control border ko-border-slate-200 ko-px-4 ko-py-2-5 ko-text-sm">
             <select name="status" aria-label="Filter status" class="form-select ko-radius-control border ko-border-slate-200 bg-white ko-px-4 ko-py-2-5 ko-text-sm"><option value="">Semua status</option><option value="aktif" @selected(($filters['status'] ?? '') === 'aktif')>Aktif</option><option value="nonaktif" @selected(($filters['status'] ?? '') === 'nonaktif')>Nonaktif</option></select>
             <button type="submit" class="btn ko-button ko-radius-control ko-bg-brand-600 ko-px-4 ko-py-2-5 ko-text-sm fw-bold text-white">Terapkan</button>
@@ -33,7 +33,7 @@
                         <td class="ko-px-4 ko-py-4"><span class="d-inline-flex rounded-pill ko-px-2-5 ko-py-1 ko-text-xs fw-bold {{ $item->aktif ? 'ko-bg-emerald-50 ko-text-emerald-700' : 'ko-bg-slate-100 ko-text-slate-600' }}">{{ $item->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                         <td class="ko-px-4 ko-py-4"><div class="ko-jenis-actions d-flex flex-wrap justify-content-end ko-gap-3">
                             <button type="button" data-open-modal="edit-jenis-{{ $item->id }}" class="d-inline-flex align-items-center ko-gap-1 ko-text-xs fw-bold ko-text-brand-700"><i data-lucide="pencil" class="ko-h-3-5 ko-w-3-5"></i>Edit</button>
-                            <form method="POST" action="{{ route('admin.iuran.jenis.status', array_merge($filters, ['jenisIuran' => $item])) }}">@csrf @method('PATCH')<input type="hidden" name="aktif" value="{{ $item->aktif ? '0' : '1' }}"><button type="submit" class="form-control btn ko-button ko-text-xs fw-bold ko-text-slate-600">{{ $item->aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
+                            <form novalidate method="POST" action="{{ route('admin.iuran.jenis.status', array_merge($filters, ['jenisIuran' => $item])) }}">@csrf @method('PATCH')<input type="hidden" name="aktif" value="{{ $item->aktif ? '0' : '1' }}"><button type="submit" class="form-control btn ko-button ko-text-xs fw-bold ko-text-slate-600">{{ $item->aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
                             @if ($item->tagihan_iuran_count === 0)
                                 <button type="button" data-open-modal="hapus-jenis-{{ $item->id }}" class="ko-text-xs fw-bold ko-text-red-600">Hapus</button>
                             @else
@@ -58,11 +58,12 @@
     </x-bootstrap.modal>
     @if ($item->tagihan_iuran_count === 0)
         <x-bootstrap.modal :id="'hapus-jenis-'.$item->id" title="Hapus jenis iuran">
-            <form method="POST" action="{{ route('admin.iuran.jenis.destroy', array_merge($filters, ['jenisIuran' => $item])) }}" data-jenis-delete-form class="ko-space-y-4">
+            <form novalidate method="POST" action="{{ route('admin.iuran.jenis.destroy', array_merge($filters, ['jenisIuran' => $item])) }}" data-jenis-delete-form class="ko-space-y-4">
                 @csrf @method('DELETE')
                 <input type="hidden" name="_modal" value="hapus-jenis-{{ $item->id }}">
                 <p class="ko-text-sm ko-text-slate-600">Hapus <strong>{{ $item->nama }}</strong>? Hanya jenis iuran tanpa tagihan yang dapat dihapus. Utamakan penonaktifan jika masih diperlukan.</p>
                 <label class="form-label d-flex align-items-start ko-gap-2 ko-text-sm"><input type="checkbox" name="konfirmasi" value="1" required class="form-check-input ko-mt-1 rounded ko-border-slate-300">Saya mengonfirmasi penghapusan jenis iuran ini.</label>
+                <x-field-error name="konfirmasi" :context="'hapus-jenis-'.$item->id" />
                 <div class="d-flex justify-content-end ko-gap-3"><button type="button" data-close-modal class="btn ko-button ko-radius-control border ko-border-slate-200 ko-px-5 ko-py-2-5 ko-text-sm fw-semibold">Batal</button><button type="submit" class="btn ko-button ko-radius-control ko-bg-red-600 ko-px-5 ko-py-2-5 ko-text-sm fw-bold text-white ko-disabled-cursor-wait ko-disabled-opacity-60">Hapus jenis iuran</button></div>
             </form>
         </x-bootstrap.modal>

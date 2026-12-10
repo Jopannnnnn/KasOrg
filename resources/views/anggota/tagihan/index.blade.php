@@ -45,17 +45,21 @@
         </div>
         @include('keuangan.history')
         @if ($canPay)
-            <form data-payment-form method="POST" action="{{ route('anggota.pembayaran.store', $bill) }}" enctype="multipart/form-data" class="mt-6 space-y-5">
+            <form novalidate data-payment-form method="POST" action="{{ route('anggota.pembayaran.store', $bill) }}" enctype="multipart/form-data" class="mt-6 space-y-5">
                 @csrf
                 <input type="hidden" name="_modal" value="bayar-{{ $bill->id }}">
                 <label class="block text-sm font-semibold">Metode pembayaran<select name="metode" required class="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="transfer">Transfer bank</option><option value="tunai" @selected($restore && old('metode') === 'tunai')>Tunai (konfirmasi ke bendahara)</option></select></label>
+                <x-field-error name="metode" :context="'bayar-'.$bill->id" />
                 <label class="block text-sm font-semibold">Tanggal pembayaran<input name="tanggal_bayar" type="date" required max="{{ today()->toDateString() }}" value="{{ $restore ? old('tanggal_bayar', today()->toDateString()) : today()->toDateString() }}" class="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm"></label>
+                <x-field-error name="tanggal_bayar" :context="'bayar-'.$bill->id" />
                 <div data-upload-area>
                     <label class="block text-sm font-semibold">Unggah bukti transfer <span class="text-red-500">*</span><input name="bukti" type="file" accept="image/png,image/jpeg,image/webp" class="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-brand-700"></label>
+                    <x-field-error name="bukti" :context="'bayar-'.$bill->id" />
                     <p class="mt-2 text-xs text-slate-500">JPG, PNG, atau WebP, maksimal 5 MB. Disimpan privat; hanya pemilik dan Admin dapat mengakses. Pilih ulang file jika validasi gagal.</p>
                     <img data-proof-preview class="mt-3 hidden max-h-56 w-full rounded-lg object-contain" alt="Pratinjau bukti transfer">
                 </div>
                 <label class="block text-sm font-semibold">Catatan (opsional)<textarea name="catatan" maxlength="255" rows="2" placeholder="Contoh: Transfer dari rekening atas nama saya" class="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm">{{ $restore ? old('catatan') : '' }}</textarea></label>
+                <x-field-error name="catatan" :context="'bayar-'.$bill->id" />
                 <div class="flex justify-end gap-3 border-t border-slate-100 pt-5"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold">Tutup</button><button type="submit" class="rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Kirim Pembayaran</button></div>
             </form>
         @else
