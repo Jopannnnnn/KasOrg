@@ -86,7 +86,7 @@ class AnggotaCrudTest extends TestCase
             ->assertDontSee($deleted->email)->assertSee('Anggota Organisasi')
             ->assertSee('Data anggota terhubung ke database; hasil clone masih perlu pengujian.')
             ->assertSee('Belum terhubung')->assertDontSee('/ui-preview/');
-        $this->assertSame(['total' => 2, 'aktif' => 1, 'nonaktif' => 1], $response->viewData('stats'));
+        $this->assertSame(['total' => 2, 'aktif' => 1, 'nonaktif' => 1, 'diarsipkan' => 1], $response->viewData('stats'));
         $this->assertCount(2, $response->viewData('members'));
         $this->assertFalse(collect($queries)->contains(fn ($sql) => preg_match('/^\s*(insert|update|delete|alter|drop|create)\b/i', $sql)));
     }
@@ -245,14 +245,67 @@ class AnggotaCrudTest extends TestCase
         $this->write('POST', route('admin.anggota.store'), $payload)->assertSessionHasErrors(['nim', 'email']);
     }
 
-    public function test_role_escalation_and_editing_password_are_rejected(): void
+    public function test_role_escalation_on_create_and_update_is_rejected(): void
     {
         foreach ([['role_id' => $this->admin->role_id], ['role' => 'admin']] as $forbidden) {
             $this->write('POST', route('admin.anggota.store'), $this->payload($forbidden))
                 ->assertSessionHasErrors(array_keys($forbidden));
         }
         $member = $this->makeUser();
-        $this->write('PUT', route('admin.anggota.update', $member), $this->payload())->assertSessionHasErrors('password');
+        foreach ([['role_id' => $this->admin->role_id], ['role' => 'admin']] as $forbidden) {
+            $this->write('PUT', route('admin.anggota.update', $member), $this->payload($forbidden))
+                ->assertSessionHasErrors(array_keys($forbidden));
+        }
+        $this->assertSame(Role::ANGGOTA, $member->fresh()->role->kode);
+    }
+
+    public function test_admin_reset_hashes_password_rotates_tokens_and_blank_edit_preserves_hash(): void
+    {
+        $member = $this->makeUser();
+        $oldHash = $member->password;
+        $member->setRememberToken('token-lama');
+        $member->save();
+        Schema::create('password_reset_tokens', function (Blueprint $table): void {
+            $table->string('email')->primary();
+            $table->string('token');
+        });
+        DB::table('password_reset_tokens')->insert(['email' => $member->email, 'token' => 'token-reset-lama']);
+        $identity = $member->only(['name', 'nim', 'email', 'status_akun']);
+        $this->write('PUT', route('admin.anggota.update', $member), $identity + ['password' => '', 'password_confirmation' => ''])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($oldHash, $member->fresh()->password);
+        $newPassword = Str::random(24).'Aa1!';
+        $this->write('PUT', route('admin.anggota.update', $member), $identity + ['password' => $newPassword, 'password_confirmation' => $newPassword])
+            ->assertRedirect(route('admin.anggota'))->assertSessionHasNoErrors();
+        $this->assertTrue(Hash::check($newPassword, $member->fresh()->password));
+        $this->assertFalse(Hash::check($this->password, $member->fresh()->password));
+        $this->assertNotSame('token-lama', $member->fresh()->getRememberToken());
+        $this->assertSame(0, DB::table('password_reset_tokens')->count());
+        $this->assertAuthenticatedAs($this->admin);
+        $this->get(route('admin.anggota'))->assertOk()->assertDontSee($newPassword)->assertDontSee($member->fresh()->password);
+    }
+
+    public function test_reset_rejects_weak_mismatched_and_incomplete_pairs_without_writes(): void
+    {
+        $member = $this->makeUser();
+        $before = $member->fresh()->getRawOriginal();
+        $identity = $member->only(['name', 'nim', 'email', 'status_akun']);
+        foreach ([
+            ['password' => 'Aa1!short', 'password_confirmation' => 'Aa1!short'],
+            ['password' => 'abcdefghijkl', 'password_confirmation' => 'abcdefghijkl'],
+            ['password' => $this->password, 'password_confirmation' => 'BerbedaAa12!'],
+            ['password' => '', 'password_confirmation' => $this->password],
+            ['password' => $this->password, 'password_confirmation' => ''],
+            ['password' => str_repeat('Aa1!', 19), 'password_confirmation' => str_repeat('Aa1!', 19)],
+        ] as $invalid) {
+            $this->write('PUT', route('admin.anggota.update', $member), $identity + $invalid)->assertSessionHasErrors();
+            $this->assertSame($before, $member->fresh()->getRawOriginal());
+            $this->assertFalse(session()->hasOldInput('password'));
+            $this->assertFalse(session()->hasOldInput('password_confirmation'));
+        }
+        $this->actingAs($member);
+        $this->write('PUT', route('admin.anggota.update', $member), $identity + ['password' => $this->password, 'password_confirmation' => $this->password])->assertForbidden();
+        $this->assertSame($before, $member->fresh()->getRawOriginal());
     }
 
     public function test_account_status_nim_length_and_format_are_validated(): void
@@ -338,7 +391,125 @@ class AnggotaCrudTest extends TestCase
     public static function writeRoutes(): array
     {
         return [['POST', 'admin.anggota.store'], ['PUT', 'admin.anggota.update'],
-            ['PATCH', 'admin.anggota.status'], ['DELETE', 'admin.anggota.destroy']];
+            ['PATCH', 'admin.anggota.status'], ['DELETE', 'admin.anggota.destroy'], ['PATCH', 'admin.anggota.restore']];
+    }
+
+    public function test_archived_filter_search_pagination_and_count_are_separate_from_inactive(): void
+    {
+        $inactive = $this->makeUser(attributes: ['status_akun' => 'nonaktif']);
+        $archived = $this->makeUser(attributes: ['name' => 'Arsip 100%_Unik']);
+        $archived->delete();
+        $response = $this->get(route('admin.anggota', ['status' => 'diarsipkan', 'q' => '%_', 'per_page' => 5]))
+            ->assertOk()->assertSee($archived->email)->assertDontSee($inactive->email)
+            ->assertSee('Pulihkan Akun')->assertSee('Konfirmasi pemulihan akun')
+            ->assertDontSee('action="'.route('admin.anggota.destroy', $archived).'"', false)
+            ->assertDontSee('aria-label="Edit '.$archived->name.'"', false);
+        $this->assertSame(1, $response->viewData('members')->total());
+        $this->assertSame(1, $response->viewData('stats')['diarsipkan']);
+        $this->get(route('admin.anggota', ['status' => 'nonaktif']))->assertOk()
+            ->assertSee($inactive->email)->assertDontSee($archived->email);
+        for ($i = 0; $i < 6; $i++) {
+            $this->makeUser(attributes: ['name' => 'Arsip '.$i])->delete();
+        }
+        $page = $this->get(route('admin.anggota', ['status' => 'diarsipkan', 'per_page' => 5]))->assertOk()->viewData('members');
+        $this->assertSame(7, $page->total());
+        $this->assertStringContainsString('status=diarsipkan', $page->nextPageUrl());
+    }
+
+    public function test_restore_preserves_identity_password_and_financial_foreign_keys(): void
+    {
+        \Tests\Support\FinanceSchema::create();
+        $member = $this->makeUser();
+        $type = \App\Models\JenisIuran::create(['nama' => 'Riwayat Arsip', 'nominal' => '10000.00', 'aktif' => true]);
+        $period = \App\Models\Periode::create(['tahun' => 2030, 'bulan' => 1, 'tanggal_mulai' => '2030-01-01', 'tanggal_selesai' => '2030-01-31', 'saldo_awal' => '0', 'status' => 'terbuka']);
+        $bill = \App\Models\TagihanIuran::create(['user_id' => $member->id, 'jenis_iuran_id' => $type->id, 'periode_id' => $period->id, 'nominal' => '10000', 'status' => 'belum_lunas']);
+        $payment = \App\Models\PembayaranIuran::create(['tagihan_iuran_id' => $bill->id, 'diajukan_oleh' => $member->id, 'metode' => 'tunai', 'nominal' => '10000', 'tanggal_bayar' => '2030-01-15', 'status' => 'disetujui', 'diverifikasi_oleh' => $this->admin->id, 'diverifikasi_at' => now()]);
+        $category = \App\Models\KategoriTransaksi::create(['nama' => 'Iuran anggota', 'jenis' => 'pemasukan', 'is_sistem' => true]);
+        \App\Models\TransaksiKas::create(['tagihan_iuran_id' => $bill->id, 'pembayaran_iuran_id' => $payment->id, 'kategori_transaksi_id' => $category->id, 'jenis' => 'pemasukan', 'nominal' => '10000', 'tanggal' => '2030-01-15', 'sumber' => 'pembayaran_iuran', 'dibuat_oleh' => $this->admin->id, 'keterangan' => 'Riwayat arsip']);
+        $identity = $member->fresh()->only(['id', 'nim', 'email', 'name', 'password', 'role_id', 'created_at']);
+        $snapshot = fn () => collect(['tagihan_iuran', 'pembayaran_iuran', 'transaksi_kas', 'periode'])->mapWithKeys(fn ($table) => [$table => DB::table($table)->orderBy('id')->get()->toJson()])->all();
+        $history = $snapshot();
+        $this->write('DELETE', route('admin.anggota.destroy', $member))->assertRedirect();
+        $this->assertTrue(User::withTrashed()->findOrFail($member->id)->trashed());
+        $this->write('PATCH', route('admin.anggota.restore', $member), ['status_akun' => 'nonaktif', 'konfirmasi' => '1'])->assertRedirect()->assertSessionHasNoErrors();
+        $restored = User::findOrFail($member->id);
+        $this->assertFalse($restored->trashed());
+        $this->assertSame('nonaktif', $restored->status_akun);
+        $this->assertEquals($identity, $restored->only(array_keys($identity)));
+        $this->assertSame($history, $snapshot());
+        $this->assertSame($member->id, $bill->fresh()->user_id);
+    }
+
+    public function test_restored_member_stays_inactive_until_admin_activates_and_can_then_login(): void
+    {
+        $member = $this->makeUser();
+        $this->write('DELETE', route('admin.anggota.destroy', $member))->assertRedirect();
+        Auth::logout();
+        $this->write('POST', route('login.store'), ['email' => $member->email, 'password' => $this->password])->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->actingAs($this->admin);
+        $this->write('PATCH', route('admin.anggota.restore', $member), ['status_akun' => 'nonaktif', 'konfirmasi' => '1'])->assertRedirect();
+        Auth::logout();
+        $this->write('POST', route('login.store'), ['email' => $member->email, 'password' => $this->password])->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->actingAs($this->admin);
+        $this->write('PATCH', route('admin.anggota.status', $member), ['status_akun' => 'aktif'])->assertRedirect();
+        Auth::logout();
+        $this->write('POST', route('login.store'), ['email' => $member->email, 'password' => $this->password])->assertRedirect(route('anggota.dashboard'));
+        $this->assertAuthenticatedAs(User::findOrFail($member->id));
+    }
+
+    public function test_restore_active_invalidates_pre_archive_session_and_does_not_change_password(): void
+    {
+        $member = $this->makeUser();
+        $oldMarker = \App\Support\PasswordSession::fingerprint($member);
+        $oldHash = $member->password;
+        $this->write('DELETE', route('admin.anggota.destroy', $member))->assertRedirect();
+        $this->write('PATCH', route('admin.anggota.restore', $member), ['status_akun' => 'aktif', 'konfirmasi' => '1'])->assertRedirect();
+        $this->get(route('admin.anggota'))->assertOk();
+        $this->assertSame($oldHash, $member->fresh()->password);
+        $this->actingAs($member->fresh())->withSession([\App\Support\PasswordSession::KEY => $oldMarker]);
+        $this->get(route('anggota.dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+        $this->write('POST', route('login.store'), ['email' => $member->email, 'password' => $this->password])->assertRedirect(route('anggota.dashboard'));
+    }
+
+    public function test_restore_requires_confirmation_valid_status_and_cannot_change_identity(): void
+    {
+        $member = $this->makeUser();
+        $member->delete();
+        $before = $member->fresh()->getRawOriginal();
+        foreach ([
+            ['status_akun' => 'aktif'],
+            ['status_akun' => 'aktif', 'konfirmasi' => '0'],
+            ['status_akun' => 'admin', 'konfirmasi' => '1'],
+            ['status_akun' => 'aktif', 'konfirmasi' => '1', 'role' => 'admin'],
+            ['status_akun' => 'aktif', 'konfirmasi' => '1', 'email' => 'lain@kasorg.test'],
+        ] as $invalid) {
+            $this->write('PATCH', route('admin.anggota.restore', $member), $invalid)->assertSessionHasErrors()
+                ->assertSessionHas('anggota_restore', $member->id);
+            $this->assertSame($before, $member->fresh()->getRawOriginal());
+        }
+        $this->write('PATCH', route('admin.anggota.restore', 999999), ['status_akun' => 'aktif', 'konfirmasi' => '1'])->assertNotFound();
+        Auth::logout();
+        $this->write('PATCH', route('admin.anggota.restore', $member), ['status_akun' => 'aktif', 'konfirmasi' => '1'])->assertRedirect(route('login'));
+        $this->actingAs($this->makeUser());
+        $this->write('PATCH', route('admin.anggota.restore', $member), ['status_akun' => 'aktif', 'konfirmasi' => '1'])->assertForbidden();
+        $this->assertTrue($member->fresh()->trashed());
+    }
+
+    public function test_restore_denies_admin_demo_and_already_unarchived_accounts(): void
+    {
+        $member = $this->makeUser();
+        $this->write('PATCH', route('admin.anggota.restore', $member), ['status_akun' => 'aktif', 'konfirmasi' => '1'])->assertForbidden();
+        $demo = $this->makeUser(attributes: ['email' => 'anggota@kasorg.test', 'nim' => '24170002']);
+        $demo->delete();
+        $this->write('PATCH', route('admin.anggota.restore', $demo), ['status_akun' => 'aktif', 'konfirmasi' => '1'])->assertForbidden();
+        $adminTarget = $this->makeUser(Role::ADMIN);
+        $adminTarget->delete();
+        $this->write('PATCH', route('admin.anggota.restore', $adminTarget), ['status_akun' => 'aktif', 'konfirmasi' => '1'])->assertForbidden();
+        $this->assertTrue($demo->fresh()->trashed());
+        $this->assertTrue($adminTarget->fresh()->trashed());
     }
 
     #[DataProvider('writeRoutes')]

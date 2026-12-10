@@ -82,7 +82,7 @@
                             <div class="inline-flex items-center gap-3">
                                 <a href="{{ route((request()->routeIs('ui-preview.*') ? 'ui-preview.' : '').'admin.iuran') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 transition hover:text-brand-600"><i data-lucide="banknote" class="h-3.5 w-3.5"></i>Input iuran</a>
                                 <button type="button" class="edit-anggota text-slate-400 hover:text-slate-600" aria-label="Edit {{ $row['nama'] }}"><i data-lucide="pencil" class="h-3.5 w-3.5"></i></button>
-                                <button type="button" class="hapus-preview text-slate-400 hover:text-rose-600" aria-label="Hapus {{ $row['nama'] }}"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+                                <button type="button" class="hapus-preview text-slate-400 hover:text-rose-600" aria-label="Arsipkan Anggota {{ $row['nama'] }}"><i data-lucide="archive" class="h-3.5 w-3.5"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -144,7 +144,7 @@
     document.getElementById('tambah-anggota').addEventListener('click', () => openModal());
     document.querySelectorAll('.edit-anggota').forEach(button => button.addEventListener('click', () => openModal(button.closest('tr'))));
     document.querySelectorAll('.hapus-preview').forEach(button => button.addEventListener('click', () => {
-        note.textContent = 'Aksi hapus hanya preview; data anggota tidak dihapus.';
+        note.textContent = 'Aksi arsip hanya preview; data anggota tidak diubah.';
         note.classList.remove('hidden');
     }));
     [document.getElementById('tutup-modal-anggota'), document.getElementById('batal-modal-anggota')].forEach(button => button.addEventListener('click', closeModal));

@@ -132,7 +132,9 @@ class AuthenticationTest extends TestCase
             ->assertViewIs($role.'.dashboard')->assertViewHas('summary')
             ->assertSee($user->name)
             ->assertSee('Autentikasi aktif.')
-            ->assertSee('Dashboard dan modul keuangan masih DALAM PENGEMBANGAN/TESTING.')
+            ->assertSee($role === Role::ADMIN
+                ? 'Ringkasan kas terhubung ke database.'
+                : 'Dashboard dan modul keuangan masih DALAM PENGEMBANGAN/TESTING.')
             ->assertSee('action="'.route('logout').'"', false)
             ->assertDontSee('/ui-preview/');
         $this->get(route('login'))->assertRedirect(route('dashboard'));
@@ -237,6 +239,7 @@ class AuthenticationTest extends TestCase
     {
         $user = $this->makeUser($role);
         $message = match (true) {
+            $route === 'admin.dashboard' => 'Ringkasan kas terhubung ke database.',
             $route === 'admin.anggota' => 'Data anggota terhubung ke database; hasil clone masih perlu pengujian.',
             in_array($route, ['admin.iuran', 'admin.verifikasi', 'anggota.tagihan']) => 'Jenis iuran, tagihan, pembayaran dan verifikasi masih DALAM PENGEMBANGAN/TESTING.',
             default => 'Dashboard dan modul keuangan masih DALAM PENGEMBANGAN/TESTING.',
@@ -355,7 +358,14 @@ class AuthenticationTest extends TestCase
             $document = new \DOMDocument;
             @$document->loadHTML($response->getContent());
             $xpath = new \DOMXPath($document);
-            foreach ($xpath->query('//form[@action]') as $form) {
+            $forms = $xpath->query('//form[@action]');
+            if ($forms === false) {
+                $this->fail('Ekspresi XPath untuk form preview tidak valid.');
+            }
+            foreach ($forms as $form) {
+                if (! $form instanceof \DOMElement) {
+                    $this->fail('Form preview harus berupa elemen HTML.');
+                }
                 $action = $form->getAttribute('action');
                 $this->assertTrue($action === '' || str_starts_with($action, url('/ui-preview/')), 'Form preview tidak boleh mengirim aksi operasional: '.$action);
             }
@@ -388,6 +398,43 @@ class AuthenticationTest extends TestCase
             ->assertDontSee($user->email)
             ->assertDontSee('action="'.route('login.store').'"', false);
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_password_change_revokes_old_session_but_other_user_remains_authenticated(): void
+    {
+        $member = $this->makeUser('anggota');
+        $other = $this->makeUser('admin');
+        $this->actingAs($member);
+        $oldMarker = session(\App\Support\PasswordSession::KEY);
+        $member->update(['password' => Str::random(32).'Aa1!']);
+        $this->withSession([\App\Support\PasswordSession::KEY => $oldMarker])
+            ->get(route('anggota.dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+        $this->actingAs($other)->get(route('admin.anggota'))->assertOk();
+        $this->assertAuthenticatedAs($other);
+    }
+
+    public function test_legacy_session_without_password_marker_requires_one_new_login(): void
+    {
+        $member = $this->makeUser('anggota');
+        $this->actingAs($member);
+        session()->forget(\App\Support\PasswordSession::KEY);
+        $this->get(route('anggota.dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+        $this->csrfPost(route('login.store'), ['email' => $member->email, 'password' => $this->password])
+            ->assertRedirect(route('anggota.dashboard'));
+        $this->assertSame(\App\Support\PasswordSession::fingerprint($member), session(\App\Support\PasswordSession::KEY));
+        $this->get(route('anggota.dashboard'))->assertOk();
+    }
+
+    public function test_revoked_session_api_is_json_401_and_expired_csrf_page_is_indonesian(): void
+    {
+        $member = $this->makeUser('anggota');
+        $this->actingAs($member)->withSession([\App\Support\PasswordSession::KEY => 'penanda-tidak-valid'])
+            ->getJson('/api/kategori-transaksi')->assertUnauthorized()->assertJsonPath('success', false);
+        $this->assertGuest();
+        $this->post(route('login.store'), ['email' => $member->email, 'password' => $this->password])
+            ->assertStatus(419)->assertSee('Sesi telah berakhir')->assertDontSee($this->password);
     }
 
     private function makeUser(string $role = Role::ADMIN, string $status = User::STATUS_AKTIF): User

@@ -72,8 +72,10 @@ abstract class SaveAnggotaRequest extends FormRequest
             'password.password.mixed' => 'Kata sandi harus mengandung huruf besar dan huruf kecil.',
             'password.password.numbers' => 'Kata sandi harus mengandung angka.',
             'password.password.symbols' => 'Kata sandi harus mengandung simbol.',
-            'password.prohibited' => 'Kata sandi tidak dapat diganti melalui edit profil anggota.',
-            'password_confirmation.prohibited' => 'Kata sandi tidak dapat diganti melalui edit profil anggota.',
+            'password.required_with' => 'Kata sandi baru wajib diisi jika konfirmasi diisi.',
+            'password_confirmation.required_with' => 'Konfirmasi kata sandi baru wajib diisi.',
+            'password_confirmation.string' => 'Konfirmasi kata sandi harus berupa teks.',
+            'password_confirmation.max' => 'Konfirmasi kata sandi maksimal 72 karakter.',
         ];
     }
 

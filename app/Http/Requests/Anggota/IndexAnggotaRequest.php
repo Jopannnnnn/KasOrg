@@ -18,7 +18,7 @@ class IndexAnggotaRequest extends FormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::in([User::STATUS_AKTIF, User::STATUS_NONAKTIF])],
+            'status' => ['nullable', Rule::in([User::STATUS_AKTIF, User::STATUS_NONAKTIF, 'diarsipkan'])],
             'per_page' => ['sometimes', 'integer', Rule::in([5, 10, 25, 50])],
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
         ];

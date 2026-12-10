@@ -41,4 +41,17 @@ class UserPolicy
     {
         return $this->update($admin, $anggota);
     }
+
+    public function restore(User $admin, User $anggota): Response
+    {
+        if (! $this->viewAny($admin) || $anggota->role?->kode !== Role::ANGGOTA || ! $anggota->trashed()) {
+            return Response::deny('Hanya Admin yang boleh memulihkan akun anggota yang diarsipkan.');
+        }
+
+        if (DemoAccountProtection::protects($anggota)) {
+            return Response::deny('Akun demo utama dilindungi dari perubahan melalui CRUD anggota.');
+        }
+
+        return Response::allow();
+    }
 }

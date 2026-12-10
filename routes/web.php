@@ -35,6 +35,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::put('/anggota/{anggota}', [AnggotaController::class, 'update'])->name('anggota.update');
         Route::patch('/anggota/{anggota}/status', [AnggotaController::class, 'updateStatus'])->name('anggota.status');
         Route::delete('/anggota/{anggota}', [AnggotaController::class, 'destroy'])->name('anggota.destroy');
+        // Hanya route pemulihan yang boleh melakukan binding terhadap soft-deleted user.
+        Route::patch('/anggota/{anggota}/pulihkan', [AnggotaController::class, 'restore'])
+            ->withTrashed()->name('anggota.restore');
         Route::get('/iuran', [IuranController::class, 'index'])->name('iuran');
         Route::post('/iuran/tagihan', [IuranController::class, 'store'])->name('iuran.store');
         Route::post('/iuran/jenis', [IuranController::class, 'storeJenis'])->name('iuran.jenis.store');
