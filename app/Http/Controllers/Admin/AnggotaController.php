@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Anggota\IndexAnggotaRequest;
+use App\Http\Requests\Anggota\RestoreAnggotaRequest;
 use App\Http\Requests\Anggota\SaveAnggotaRequest;
 use App\Http\Requests\Anggota\StoreAnggotaRequest;
 use App\Http\Requests\Anggota\UpdateAnggotaRequest;
@@ -14,6 +15,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -27,6 +30,7 @@ class AnggotaController extends Controller
             'total' => (clone $base)->count(),
             'aktif' => (clone $base)->where('status_akun', User::STATUS_AKTIF)->count(),
             'nonaktif' => (clone $base)->where('status_akun', User::STATUS_NONAKTIF)->count(),
+            'diarsipkan' => (clone $base)->onlyTrashed()->count(),
         ];
         $query = (clone $base)->with('role:id,kode,nama');
         $search = $filters['q'] ?? '';
@@ -40,7 +44,11 @@ class AnggotaController extends Controller
             });
         }
         if ($status = $filters['status'] ?? null) {
-            $query->where('status_akun', $status);
+            if ($status === 'diarsipkan') {
+                $query->onlyTrashed();
+            } else {
+                $query->where('status_akun', $status);
+            }
         }
         $members = $query->orderBy('name')->orderBy('id')
             ->paginate((int) ($filters['per_page'] ?? 5))->appends($request->safe()->except('page'));
@@ -75,6 +83,15 @@ class AnggotaController extends Controller
             $member = User::query()->lockForUpdate()->findOrFail($anggota->getKey());
             Gate::authorize('update', $member);
             $data = $request->safe()->only(['name', 'nim', 'email', 'status_akun']);
+            if ($request->filled('password')) {
+                // Cast hashed melakukan hashing sekali; token remember-me dan token reset
+                // lama dicabut dalam transaksi yang sama, tanpa menyentuh sesi Admin.
+                $data['password'] = $request->validated('password');
+                $member->setRememberToken(Str::random(60));
+                if (Schema::hasTable('password_reset_tokens')) {
+                    DB::table('password_reset_tokens')->where('email', $member->email)->delete();
+                }
+            }
             if ($member->email !== $data['email']) {
                 $member->email_verified_at = null;
             }
@@ -101,11 +118,31 @@ class AnggotaController extends Controller
         DB::transaction(function () use ($anggota): void {
             $member = User::query()->lockForUpdate()->findOrFail($anggota->getKey());
             Gate::authorize('delete', $member);
+            $member->setRememberToken(Str::random(60));
             $member->update(['status_akun' => User::STATUS_NONAKTIF]);
             $member->delete(); // Selalu soft delete; row user dan seluruh FK finansial tetap ada.
         });
 
         return redirect()->route('admin.anggota')->with('success', 'Anggota diarsipkan dengan soft delete. Riwayat keuangan tidak dihapus.');
+    }
+
+    public function restore(RestoreAnggotaRequest $request, User $anggota): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $anggota): void {
+            // Kunci ulang row asli: restore tidak membuat akun baru atau mengubah FK.
+            $member = User::withTrashed()->lockForUpdate()->findOrFail($anggota->getKey());
+            Gate::authorize('restore', $member);
+            $member->status_akun = $request->validated('status_akun');
+            $member->setRememberToken(Str::random(60));
+            $member->restore();
+        });
+
+        $message = $request->validated('status_akun') === User::STATUS_AKTIF
+            ? 'Akun anggota berhasil dipulihkan dan diaktifkan. Silakan login kembali.'
+            : 'Akun anggota berhasil dipulihkan dalam status nonaktif. Aktifkan akun agar dapat login.';
+
+        return redirect()->route('admin.anggota', ['status' => $request->validated('status_akun'), 'q' => $anggota->email])
+            ->with('success', $message);
     }
 
     private function save(SaveAnggotaRequest $request, callable $action): void

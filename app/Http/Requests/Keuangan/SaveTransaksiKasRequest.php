@@ -43,6 +43,10 @@ class SaveTransaksiKasRequest extends KeuanganRequest
 
     protected function prepareForValidation(): void
     {
+        $transaction = $this->route('transaksi');
+        $modal = $transaction ? 'modal-transaksi-edit-'.$transaction->getKey() : 'modal-transaksi-tambah';
+        $this->merge(['_modal' => $modal]);
+        request()->merge(['_modal' => $modal]);
         // Form browser mengirim string. JSON integer diperbolehkan tanpa konversi float.
         if (is_int($this->input('nominal'))) {
             $this->merge(['nominal' => (string) $this->input('nominal')]);

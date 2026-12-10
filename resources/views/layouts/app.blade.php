@@ -62,15 +62,19 @@
             />
 
             <p role="note" class="{{ $usesBootstrap ? 'ko-portal-note' : 'border-b border-blue-100 bg-brand-50 px-6 py-2 text-xs text-brand-700' }}">
-                {{ $isPreview ? 'Preview lokal tanpa autentikasi — bukan bukti pengujian aplikasi.' : 'DALAM PENGEMBANGAN — BELUM FINAL. Autentikasi aktif.' }}
-                @if (request()->routeIs('admin.anggota'))
-                    Fokus demo UTS: CRUD Data Anggota. Data anggota terhubung ke database; hasil clone masih perlu pengujian. Status iuran, badge sidebar, dan notifikasi belum terhubung.
-                @elseif (request()->routeIs('admin.iuran', 'admin.iuran.jenis.*', 'admin.verifikasi', 'anggota.tagihan'))
-                    Jenis iuran, tagihan, pembayaran dan verifikasi masih DALAM PENGEMBANGAN/TESTING. Badge sidebar dan notifikasi masih simulasi.
-                @elseif (request()->routeIs('admin.dashboard', 'anggota.dashboard', 'admin.transparansi', 'anggota.transparansi', 'admin.transaksi', 'admin.laporan', 'anggota.laporan'))
-                    Dashboard dan modul keuangan masih DALAM PENGEMBANGAN/TESTING. Ringkasan kas, laporan dan PDF memakai sumber perhitungan yang sama. Badge sidebar dan notifikasi masih simulasi.
+                @if (request()->routeIs('admin.dashboard'))
+                    Autentikasi aktif. Ringkasan kas terhubung ke database. Laporan dan PDF menggunakan sumber perhitungan yang sama. Notifikasi masih berupa simulasi.
                 @else
-                    Isi halaman, statistik, notifikasi, dan aksi kelola masih simulasi frontend, bukan data database.
+                    {{ $isPreview ? 'Preview lokal tanpa autentikasi — bukan bukti pengujian aplikasi.' : 'DALAM PENGEMBANGAN — BELUM FINAL. Autentikasi aktif.' }}
+                    @if (request()->routeIs('admin.anggota'))
+                        Fokus demo UTS: CRUD Data Anggota. Data anggota terhubung ke database; hasil clone masih perlu pengujian. Status iuran, badge sidebar, dan notifikasi belum terhubung.
+                    @elseif (request()->routeIs('admin.iuran', 'admin.iuran.jenis.*', 'admin.verifikasi', 'anggota.tagihan'))
+                        Jenis iuran, tagihan, pembayaran dan verifikasi masih DALAM PENGEMBANGAN/TESTING. Badge sidebar dan notifikasi masih simulasi.
+                    @elseif (request()->routeIs('admin.dashboard', 'anggota.dashboard', 'admin.transparansi', 'anggota.transparansi', 'admin.transaksi', 'admin.laporan', 'anggota.laporan'))
+                        Dashboard dan modul keuangan masih DALAM PENGEMBANGAN/TESTING. Ringkasan kas, laporan dan PDF memakai sumber perhitungan yang sama. Badge sidebar dan notifikasi masih simulasi.
+                    @else
+                        Isi halaman, statistik, notifikasi, dan aksi kelola masih simulasi frontend, bukan data database.
+                    @endif
                 @endif
             </p>
 
@@ -78,6 +82,7 @@
         </div>
     </div>
 
+    @include('components.form-validation')
     @stack('scripts')
     <script>
         window.addEventListener('load', () => {

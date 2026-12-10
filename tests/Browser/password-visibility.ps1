@@ -1,4 +1,4 @@
-param([Parameter(Mandatory = $true)][string]$HtmlUrl, [Parameter(Mandatory = $true)][string]$Browser, [ValidateSet('anggota', 'login', 'finance', 'manual', 'jenis', 'jenis-error', 'laporan', 'password-dom')][string]$Scenario = 'anggota')
+param([Parameter(Mandatory = $true)][string]$HtmlUrl, [Parameter(Mandatory = $true)][string]$Browser, [ValidateSet('anggota', 'login', 'finance', 'manual', 'jenis', 'jenis-error', 'laporan', 'password-dom', 'validation', 'validation-login', 'validation-anggota', 'validation-jenis', 'validation-manual', 'validation-verifikasi')][string]$Scenario = 'anggota')
 $ErrorActionPreference = 'Stop'
 $fixtureUri = [uri]$HtmlUrl
 if ($fixtureUri.Scheme -ne 'http' -or $fixtureUri.Host -ne '127.0.0.1' -or $fixtureUri.AbsolutePath -ne '/fixture.html') { throw 'Only the isolated loopback fixture is allowed.' }
@@ -100,7 +100,9 @@ try {
     $null = Invoke-Cdp 'Page.navigate' @{url = $fixtureUri.AbsoluteUri}
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     do {
-        if ($Scenario -eq 'password-dom') {
+        if ($Scenario -like 'validation*') {
+            $ready = Invoke-Js "document.readyState === 'complete' && window.kasorgValidationLoaded === true && !!document.querySelector('form')"
+        } elseif ($Scenario -eq 'password-dom') {
             $ready = Invoke-Js "document.readyState === 'complete' && !!document.querySelector('#kasorg-browser-results')"
         } elseif ($Scenario -in @('finance', 'manual', 'jenis', 'jenis-error', 'laporan')) {
             $ready = Invoke-Js "document.readyState === 'complete' && !!window.lucide && !!document.querySelector('main table') && !!document.querySelector('aside svg') && getComputedStyle(document.querySelector('main')).paddingTop !== '0px'"
@@ -116,6 +118,105 @@ try {
     if ($Scenario -eq 'password-dom') {
         $result = Invoke-Js "JSON.parse(document.querySelector('#kasorg-browser-results').textContent)"
         $result | ConvertTo-Json -Depth 10 -Compress
+        return
+    }
+    if ($Scenario -like 'validation-*') {
+        $scenarioJson = ConvertTo-Json $Scenario -Compress
+        $null = Invoke-Js "window.kasorgFormScenario = $scenarioJson"
+        $result = Invoke-Js @'
+(() => {
+    const checks = [], check = (name, ok) => checks.push({name, passed: !!ok});
+    const scenario = window.kasorgFormScenario;
+    const modalId = {'validation-anggota': 'modal-anggota', 'validation-jenis': 'modal-jenis', 'validation-manual': 'modal-transaksi-tambah'}[scenario];
+    if (modalId === 'modal-anggota') document.getElementById('tambah-anggota').click();
+    else if (modalId) document.querySelector('[data-open-modal="' + modalId + '"]').click();
+    else if (scenario === 'validation-verifikasi') document.querySelector('[data-open-modal^="verifikasi-"]').click();
+    const form = modalId ? document.getElementById(modalId).querySelector('form')
+        : scenario === 'validation-login' ? document.querySelector('main form')
+            : document.querySelector('[name="keputusan"]').form;
+    let sent = 0;
+    form.addEventListener('submit', e => { e.preventDefault(); sent++; });
+    const invalid = name => form.elements.namedItem(name)?.getAttribute('aria-invalid') === 'true';
+    const value = (name, text) => { const input = form.elements.namedItem(name); input.value = text; input.dispatchEvent(new Event('input', {bubbles: true})); };
+    check('Form tidak memakai popup native ' + scenario, form.noValidate);
+    if (scenario === 'validation-verifikasi') {
+        form.requestSubmit(form.querySelector('[value="ditolak"]'));
+        check('Penolakan tanpa alasan diblokir', sent === 0 && invalid('alasan_penolakan'));
+        value('alasan_penolakan', 'Alasan fixture');
+        check('Pesan alasan hilang sesudah diperbaiki', !invalid('alasan_penolakan'));
+        form.requestSubmit(form.querySelector('[value="disetujui"]'));
+        check('Persetujuan tanpa konfirmasi diblokir', sent === 0 && invalid('konfirmasi'));
+    } else {
+        form.requestSubmit();
+        const name = scenario === 'validation-login' ? 'email' : scenario === 'validation-anggota' ? 'nim' : scenario === 'validation-jenis' ? 'nama' : 'keterangan';
+        check('Form kosong diblokir pada kolom yang benar ' + scenario, sent === 0 && invalid(name));
+        const input = form.elements.namedItem(name), error = document.getElementById(input.dataset.validationErrorId);
+        check('Pesan Indonesia terlihat dan merah ' + scenario, error && /wajib|pilih/.test(error.textContent) && getComputedStyle(error).color === 'rgb(185, 28, 28)');
+        if (scenario === 'validation-login' || scenario === 'validation-anggota') {
+            value('email', 'alamat-tidak-valid'); form.requestSubmit();
+            check('Format email salah diblokir ' + scenario, invalid('email') && sent === 0);
+            value('email', 'uji@fixture.invalid');
+            check('Pesan email hilang setelah koreksi ' + scenario, !invalid('email'));
+        } else {
+            value('nominal', '-1'); form.requestSubmit();
+            check('Nominal negatif diblokir ' + scenario, invalid('nominal') && sent === 0);
+            value('nominal', '100.25');
+            check('Nominal valid menghilangkan pesan ' + scenario, !invalid('nominal'));
+        }
+    }
+    return checks;
+})()
+'@
+        $result | ConvertTo-Json -Depth 10 -Compress
+        return
+    }
+    if ($Scenario -eq 'validation') {
+        $result = Invoke-Js @'
+(() => {
+    const checks = [], check = (name, ok) => checks.push({name, passed: !!ok});
+    const form = document.querySelector('[data-payment-form]');
+    const file = form.elements.namedItem('bukti'), method = form.elements.namedItem('metode');
+    document.querySelector('[data-open-modal="' + form.closest('[data-finance-modal]').id + '"]').click();
+    let sent = 0;
+    form.addEventListener('submit', event => { event.preventDefault(); sent++; });
+    const change = el => el.dispatchEvent(new Event('change', {bubbles: true}));
+    const upload = (size, name = 'bukti.png', mime = 'image/png') => {
+        const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jVbQAAAAASUVORK5CYII='), c => c.charCodeAt(0));
+        const data = new Uint8Array(size); data.set(png.slice(0, size));
+        const transfer = new DataTransfer(); transfer.items.add(new File([data], name, {type: mime}));
+        file.files = transfer.files; change(file);
+    };
+    const invalid = el => el.getAttribute('aria-invalid') === 'true';
+    check('Browser popup dinonaktifkan, backend tetap tujuan form', form.noValidate && form.action.includes('/tagihan/'));
+    form.requestSubmit();
+    check('Transfer tanpa bukti diblokir', sent === 0 && invalid(file));
+    const error = document.getElementById(file.dataset.validationErrorId);
+    check('Pesan Indonesia tepat di bawah kolom', error.textContent === 'Bukti transfer wajib diunggah.' && error.previousElementSibling.contains(file));
+    check('Pesan merah dan terlihat', getComputedStyle(error).color === 'rgb(185, 28, 28)' && getComputedStyle(error).display !== 'none');
+    upload(5242881); form.requestSubmit();
+    check('Lebih 5 MB diblokir', invalid(file) && sent === 0 && error.textContent.includes('maksimal 5 MB'));
+    upload(10485760); form.requestSubmit();
+    check('File 10 MB diblokir', invalid(file) && sent === 0);
+    upload(1024, 'bukti.pdf', 'application/pdf');
+    check('Format tidak diizinkan diblokir', invalid(file) && error.textContent.includes('Format file'));
+    upload(5242880); form.requestSubmit();
+    check('Tepat 5 MB lolos pemeriksaan frontend', !invalid(file) && sent === 1);
+    check('Pesan lama hilang sesudah diperbaiki', error.hidden && error.style.display === 'none');
+    upload(1024); form.requestSubmit();
+    check('Di bawah 5 MB lolos frontend', sent === 2);
+    method.value = 'tunai'; change(method); form.requestSubmit();
+    check('Tunai tanpa bukti lolos frontend', file.disabled && !file.required && !file.value && sent === 3);
+    for (const [width, height, mobile] of [[1366, 900, false], [390, 844, true]]) {
+        check('Form tetap ada tanpa menghilangkan kolom ' + width, !!form.elements.namedItem('catatan') && !!form.elements.namedItem('tanggal_bayar'));
+    }
+    return checks;
+})()
+'@
+        foreach ($width in @(1366,390)) {
+            $null = Invoke-Cdp 'Emulation.setDeviceMetricsOverride' @{width=$width; height=844; deviceScaleFactor=1; mobile=($width -eq 390)}
+            Assert-Js "Pesan/form tidak meluap viewport $width" "document.querySelector('[data-payment-form]').getBoundingClientRect().right <= innerWidth + 1"
+        }
+        @($result) + @($checks) | ConvertTo-Json -Depth 10 -Compress
         return
     }
     $null = Invoke-Js @'
@@ -178,7 +279,7 @@ window.kasorgTest = {
         foreach ($width in @(1366, 390)) {
             $null = Invoke-Cdp 'Emulation.setDeviceMetricsOverride' @{width=$width; height=900; deviceScaleFactor=1; mobile=($width -eq 390)}
             Assert-Js "Validasi jenis $width`: hanya modal tujuan yang terbuka otomatis" "kasorgTest.modalOpen(jenisErrorModal) && kasorgTest.financeModals().filter(m=>kasorgTest.modalOpen(m)).length===1"
-            Assert-Js "Validasi jenis $width`: pesan Bahasa Indonesia tersedia" "jenisErrorModal.textContent.includes('Nominal harus lebih besar dari 0.')"
+            Assert-Js "Validasi jenis $width`: pesan Bahasa Indonesia tersedia" "jenisErrorModal.textContent.includes('Nominal harus lebih besar dari Rp0.')"
             Assert-Js "Validasi jenis $width`: nama, nominal dan deskripsi lama dipertahankan" "jenisErrorForm.querySelector('[name=nama]').value==='Koreksi tersimpan' && jenisErrorForm.querySelector('[name=nominal]').value==='0' && jenisErrorForm.querySelector('[name=deskripsi]').value==='Input belum disimpan'"
             Assert-Js "Validasi jenis $width`: CSRF dan method form tetap benar" "!!jenisErrorForm.querySelector('[name=_token]').value && (jenisErrorModal.id==='modal-jenis' ? !jenisErrorForm.querySelector('[name=_method]') : jenisErrorForm.querySelector('[name=_method]').value==='PUT')"
             Assert-Js "Validasi jenis $width`: dialog responsif" "(() => {const r=jenisErrorModal.firstElementChild.getBoundingClientRect();return r.width<=innerWidth && r.height<=innerHeight && r.left>=0;})()"

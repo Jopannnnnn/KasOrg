@@ -21,4 +21,15 @@ class StoreTagihanRequest extends KeuanganRequest
             'nominal' => ['prohibited'], 'status' => ['prohibited'],
         ];
     }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['_modal' => 'modal-tagihan']);
+        request()->merge(['_modal' => 'modal-tagihan']);
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return route('admin.iuran');
+    }
 }

@@ -30,7 +30,7 @@ class ManageJenisIuranRequest extends StoreJenisIuranRequest
 
     public function messages(): array
     {
-        return parent::messages() + ['accepted' => 'Konfirmasi penghapusan wajib dicentang.'];
+        return array_replace(parent::messages(), ['konfirmasi.accepted' => 'Konfirmasi penghapusan jenis iuran wajib dicentang.', 'konfirmasi.required' => 'Konfirmasi penghapusan jenis iuran wajib dicentang.']);
     }
 
     protected function getRedirectUrl(): string

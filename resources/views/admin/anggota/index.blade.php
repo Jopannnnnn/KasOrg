@@ -54,8 +54,13 @@
         </article></div>
     </section>
 
+    <p class="ko-text-xs ko-text-slate-500">
+        Jumlah di atas tidak termasuk arsip.
+        <a id="jumlah-anggota-diarsipkan" href="{{ route('admin.anggota', ['status' => 'diarsipkan']) }}" class="badge ko-bg-slate-100 ko-text-slate-700 text-decoration-none">Anggota diarsipkan: {{ $stats['diarsipkan'] }}</a>
+    </p>
+
     <section class="ko-members-table-panel card overflow-hidden ko-radius-card border ko-border-slate-200 bg-white shadow-sm">
-        <form method="GET" action="{{ route('admin.anggota') }}" class="ko-members-toolbar d-flex flex-column align-items-center justify-content-between ko-gap-3 border-bottom ko-border-slate-100 ko-p-4 ko-sm-flex-row ko-sm-p-5">
+        <form novalidate method="GET" action="{{ route('admin.anggota') }}" class="ko-members-toolbar d-flex flex-column align-items-center justify-content-between ko-gap-3 border-bottom ko-border-slate-100 ko-p-4 ko-sm-flex-row ko-sm-p-5">
             <label class="ko-members-search form-label position-relative w-100 ko-sm-w-80">
                 <span class="visually-hidden">Cari anggota berdasarkan nama, NIM, atau email; tekan Enter</span>
                 <i data-lucide="search" class="position-absolute ko-left-3-5 top-50 ko-h-4 ko-w-4 translate-middle-y ko-text-slate-400"></i>
@@ -64,9 +69,10 @@
             <div class="ko-members-controls d-flex w-100 flex-wrap align-items-center ko-gap-2 ko-sm-w-auto">
                 <label class="form-label visually-hidden" for="filter-status-anggota">Filter status akun</label>
                 <select id="filter-status-anggota" name="status" class="form-select ko-radius-control border ko-border-slate-200 bg-white ko-px-3 ko-py-2-5 ko-text-xs fw-semibold ko-text-slate-700">
-                    <option value="">Semua status akun</option>
+                    <option value="">Semua akun nonarsip</option>
                     <option value="aktif" @selected(($filters['status'] ?? '') === 'aktif')>Aktif</option>
                     <option value="nonaktif" @selected(($filters['status'] ?? '') === 'nonaktif')>Nonaktif</option>
+                    <option value="diarsipkan" @selected(($filters['status'] ?? '') === 'diarsipkan')>Diarsipkan</option>
                 </select>
                 <label class="form-label visually-hidden" for="per-page-anggota">Data per halaman</label>
                 <select id="per-page-anggota" name="per_page" class="form-select ko-radius-control border ko-border-slate-200 bg-white ko-px-3 ko-py-2-5 ko-text-xs fw-semibold ko-text-slate-700">
@@ -89,29 +95,47 @@
                             <td class="ko-px-4 ko-py-4">
                                 <span class="nama-anggota d-block fw-bold ko-text-slate-900">{{ $row->name }}</span>
                                 <span class="ko-mt-1 d-block ko-text-xs ko-text-slate-500">{{ $row->role->nama }}</span>
-                                <span class="ko-mt-2 d-inline-block rounded-pill ko-px-2-5 ko-py-1 ko-text-xs fw-bold {{ $row->isAktif() ? 'ko-bg-emerald-50 ko-text-emerald-600' : 'ko-bg-amber-50 ko-text-amber-600' }}">{{ $row->isAktif() ? 'Aktif' : 'Nonaktif' }}</span>
+                                <span class="ko-mt-2 d-inline-block rounded-pill ko-px-2-5 ko-py-1 ko-text-xs fw-bold {{ ! $row->trashed() && $row->isAktif() ? 'ko-bg-emerald-50 ko-text-emerald-600' : 'ko-bg-amber-50 ko-text-amber-600' }}">{{ $row->trashed() ? 'Diarsipkan' : ($row->isAktif() ? 'Aktif' : 'Nonaktif') }}</span>
                             </td>
                             <td class="email-anggota ko-px-4 ko-py-4 ko-text-slate-500">{{ $row->email }}</td>
                             <td class="ko-px-4 ko-py-4"><span class="rounded-pill ko-bg-slate-100 ko-px-2-5 ko-py-1 ko-text-xs fw-bold ko-text-slate-500">Belum terhubung</span></td>
                             <td class="ko-px-4 ko-py-4 text-end">
                                 <div class="ko-members-actions d-inline-flex align-items-center ko-gap-3">
+                                    @if ($row->trashed())
+                                        @can('restore', $row)
+                                            <form novalidate method="POST" action="{{ route('admin.anggota.restore', $row) }}" class="pulihkan-anggota d-flex flex-column ko-gap-2 text-start" data-restore-member="{{ $row->id }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <label class="form-label ko-text-xs" for="pulihkan-status-{{ $row->id }}">Status setelah dipulihkan</label>
+                                                <select id="pulihkan-status-{{ $row->id }}" name="status_akun" required class="form-select form-select-sm">
+                                                    <option value="nonaktif">Nonaktif (belum bisa login)</option>
+                                                    <option value="aktif">Aktif (boleh login)</option>
+                                                </select>
+                                                <label class="form-check-label ko-text-xs" for="pulihkan-konfirmasi-{{ $row->id }}"><input id="pulihkan-konfirmasi-{{ $row->id }}" type="checkbox" name="konfirmasi" value="1" required class="form-check-input me-1">Konfirmasi pemulihan akun</label>
+                                                <button type="submit" class="btn btn-sm ko-restore-button ko-bg-brand-600 text-white"><i data-lucide="archive-restore" class="ko-h-3-5 ko-w-3-5 me-1"></i> Pulihkan Akun</button>
+                                            </form>
+                                        @else
+                                            <span class="ko-text-xs fw-semibold ko-text-slate-400">Akun dilindungi</span>
+                                        @endcan
+                                    @else
                                     <a href="{{ route('admin.iuran') }}" title="Kelola tagihan anggota" class="d-inline-flex align-items-center ko-gap-1 ko-text-xs fw-semibold ko-text-slate-600 ko-transition ko-hover-text-brand-600"><i data-lucide="banknote" class="ko-h-3-5 ko-w-3-5"></i>Input iuran</a>
                                     @can('update', $row)
                                         <button type="button" class="btn ko-button edit-anggota ko-text-slate-400 ko-hover-text-slate-600" aria-label="Edit {{ $row->name }}"><i data-lucide="pencil" class="ko-h-3-5 ko-w-3-5"></i></button>
-                                        <form method="POST" action="{{ route('admin.anggota.status', $row) }}">
+                                        <form novalidate method="POST" action="{{ route('admin.anggota.status', $row) }}">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status_akun" value="{{ $row->isAktif() ? 'nonaktif' : 'aktif' }}">
                                             <button type="submit" title="{{ $row->isAktif() ? 'Nonaktifkan' : 'Aktifkan' }} akun" class="btn ko-button ko-text-slate-400 ko-hover-text-brand-600" aria-label="{{ $row->isAktif() ? 'Nonaktifkan' : 'Aktifkan' }} {{ $row->name }}"><i data-lucide="{{ $row->isAktif() ? 'user-x' : 'user-check' }}" class="ko-h-3-5 ko-w-3-5"></i></button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.anggota.destroy', $row) }}" class="arsip-anggota">
+                                        <form novalidate method="POST" action="{{ route('admin.anggota.destroy', $row) }}" class="arsip-anggota">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn ko-button ko-text-slate-400 ko-hover-text-rose-600" aria-label="Arsipkan {{ $row->name }}"><i data-lucide="trash-2" class="ko-h-3-5 ko-w-3-5"></i></button>
+                                            <button type="submit" class="btn ko-button ko-text-slate-400 ko-hover-text-rose-600" title="Arsipkan Anggota" aria-label="Arsipkan Anggota {{ $row->name }}"><i data-lucide="archive" class="ko-h-3-5 ko-w-3-5"></i></button>
                                         </form>
                                     @else
                                         <span class="ko-text-xs fw-semibold ko-text-slate-400">Akun dilindungi</span>
                                     @endcan
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -128,15 +152,15 @@
 <div id="modal-anggota" class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="judul-modal-anggota" data-reopen="{{ $showForm ? 'true' : 'false' }}">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ko-member-dialog"><div class="modal-content">
         <div class="modal-header d-flex align-items-center justify-content-between border-bottom ko-border-slate-100 ko-px-6 ko-py-5"><h2 id="judul-modal-anggota" class="ko-text-xl fw-bold ko-text-slate-900">{{ $formMember ? 'Edit anggota' : 'Tambah anggota' }}</h2><button id="tutup-modal-anggota" type="button" class="btn ko-button ko-radius-small border ko-border-slate-200 ko-p-2" aria-label="Tutup"><i data-lucide="x" class="ko-h-5 ko-w-5"></i></button></div>
-        <form id="form-anggota" method="POST" action="{{ $formMember ? route('admin.anggota.update', $formMember) : route('admin.anggota.store') }}" data-store-url="{{ route('admin.anggota.store') }}" class="ko-space-y-4 ko-p-6">
+        <form novalidate id="form-anggota" method="POST" action="{{ $formMember ? route('admin.anggota.update', $formMember) : route('admin.anggota.store') }}" data-password-optional="{{ $formMember ? 'true' : 'false' }}" data-store-url="{{ route('admin.anggota.store') }}" class="ko-space-y-4 ko-p-6">
             @csrf
             <input type="hidden" id="anggota-method" name="_method" value="PUT" @disabled(! $formMember)>
             <label class="form-label d-block ko-text-sm fw-semibold ko-text-slate-700">NIM / ID<input id="anggota-nim" name="nim" value="{{ old('nim', $formMember?->nim) }}" required maxlength="20" inputmode="numeric" pattern="[0-9]+" class="form-control ko-mt-2 w-100 ko-radius-control border ko-border-slate-300 ko-px-4 ko-py-3 ko-text-sm ko-focus-outline-none ko-focus-ring-2 ko-focus-ring-brand-100" placeholder="Contoh: 24170050"></label>
-            @error('nim')<p class="alert alert-danger ko-text-xs ko-text-red-600" role="alert">{{ $message }}</p>@enderror
+            @error('nim')<p id="anggota-nim-error" class="ko-field-error" role="alert">{{ $message }}</p>@enderror
             <label class="form-label d-block ko-text-sm fw-semibold ko-text-slate-700">Nama anggota<input id="anggota-nama" name="name" value="{{ old('name', $formMember?->name) }}" required maxlength="255" class="form-control ko-mt-2 w-100 ko-radius-control border ko-border-slate-300 ko-px-4 ko-py-3 ko-text-sm ko-focus-outline-none ko-focus-ring-2 ko-focus-ring-brand-100" placeholder="Nama lengkap"></label>
-            @error('name')<p class="alert alert-danger ko-text-xs ko-text-red-600" role="alert">{{ $message }}</p>@enderror
+            @error('name')<p id="anggota-nama-error" class="ko-field-error" role="alert">{{ $message }}</p>@enderror
             <label class="form-label d-block ko-text-sm fw-semibold ko-text-slate-700">Email<input id="anggota-email" name="email" type="email" value="{{ old('email', $formMember?->email) }}" required maxlength="255" class="form-control ko-mt-2 w-100 ko-radius-control border ko-border-slate-300 ko-px-4 ko-py-3 ko-text-sm ko-focus-outline-none ko-focus-ring-2 ko-focus-ring-brand-100" placeholder="nama@kampus.ac.id"></label>
-            @error('email')<p class="alert alert-danger ko-text-xs ko-text-red-600" role="alert">{{ $message }}</p>@enderror
+            @error('email')<p id="anggota-email-error" class="ko-field-error" role="alert">{{ $message }}</p>@enderror
             <p class="ko-text-xs ko-text-slate-500">Role: <span class="fw-bold">Anggota</span> (ditetapkan sistem).</p>
             <label class="form-label d-block ko-text-sm fw-semibold ko-text-slate-700">Status akun
                 <select id="anggota-status" name="status_akun" required class="form-select ko-mt-2 w-100 ko-radius-control border ko-border-slate-300 bg-white ko-px-4 ko-py-3 ko-text-sm ko-focus-outline-none ko-focus-ring-2 ko-focus-ring-brand-100">
@@ -144,19 +168,19 @@
                     <option value="nonaktif" @selected(old('status_akun', $formMember?->status_akun) === 'nonaktif')>Nonaktif</option>
                 </select>
             </label>
-            @error('status_akun')<p class="alert alert-danger ko-text-xs ko-text-red-600" role="alert">{{ $message }}</p>@enderror
-            <fieldset id="anggota-password-fields" class="ko-space-y-4 {{ $formMember ? 'd-none' : '' }}" @disabled($formMember !== null)>
+            @error('status_akun')<p id="anggota-status-error" class="ko-field-error" role="alert">{{ $message }}</p>@enderror
+            <fieldset id="anggota-password-fields" class="ko-space-y-4">
                 @foreach (['anggota-password' => ['password', 'Kata sandi awal'], 'anggota-password-confirmation' => ['password_confirmation', 'Konfirmasi kata sandi']] as $inputId => [$inputName, $inputLabel])
                     <div>
-                        <label for="{{ $inputId }}" class="form-label d-block ko-text-sm fw-semibold ko-text-slate-700">{{ $inputLabel }}</label>
+                        <label for="{{ $inputId }}" class="form-label d-block ko-text-sm fw-semibold ko-text-slate-700">{{ $formMember && $inputName === 'password' ? 'Kata sandi baru (opsional)' : $inputLabel }}</label>
                         <div class="position-relative ko-mt-2">
-                            <input id="{{ $inputId }}" name="{{ $inputName }}" type="password" autocomplete="new-password" required minlength="12" maxlength="72" class="form-control w-100 ko-radius-control border ko-border-slate-300 ko-py-3 ko-pl-4 ko-pr-12 ko-text-sm ko-focus-outline-none ko-focus-ring-2 ko-focus-ring-brand-100">
+                            <input id="{{ $inputId }}" name="{{ $inputName }}" type="password" autocomplete="new-password" @required(! $formMember) minlength="12" maxlength="72" class="form-control w-100 ko-radius-control border ko-border-slate-300 ko-py-3 ko-pl-4 ko-pr-12 ko-text-sm ko-focus-outline-none ko-focus-ring-2 ko-focus-ring-brand-100">
                             <button type="button" data-password-toggle="{{ $inputId }}" aria-controls="{{ $inputId }}" aria-pressed="false" aria-label="Tampilkan {{ strtolower($inputLabel) }}" data-label="{{ strtolower($inputLabel) }}" class="btn ko-button position-absolute ko-right-2 top-50 d-inline-flex ko-h-8 ko-w-8 translate-middle-y align-items-center justify-content-center ko-radius-small border ko-border-transparent bg-transparent ko-p-2 ko-text-slate-500 ko-hover-text-brand-600 ko-focus-outline-none ko-focus-ring-2 ko-focus-ring-brand-600"><i data-lucide="eye" class="ko-h-4 ko-w-4 flex-shrink-0" aria-hidden="true"></i></button>
                         </div>
+                        @error($inputName)<p id="{{ $inputId }}-error" class="ko-field-error" role="alert">{{ $message }}</p>@enderror
                     </div>
                 @endforeach
-                <p class="ko-text-xs ko-text-slate-500">Gunakan password manager untuk membuat kata sandi unik, minimal 12 karakter, dengan huruf besar/kecil, angka dan simbol. Sampaikan hanya kepada pemilik akun melalui saluran privat.</p>
-                @error('password')<p class="alert alert-danger ko-text-xs ko-text-red-600" role="alert">{{ $message }}</p>@enderror
+                <p id="anggota-password-help" class="ko-text-xs ko-text-slate-500">{{ $formMember ? 'Kosongkan kedua kolom jika kata sandi tidak diubah. Reset mencabut sesi lama anggota. ' : '' }}Gunakan kata sandi unik, minimal 12 karakter, dengan huruf besar/kecil, angka dan simbol. Sampaikan hanya kepada pemilik akun melalui saluran privat.</p>
             </fieldset>
             <p class="ko-radius-control ko-bg-brand-50 ko-p-3 ko-text-xs ko-text-brand-700">Perubahan disimpan ke database. Pengarsipan memakai soft delete; riwayat keuangan tetap tersimpan.</p>
             <div class="d-flex justify-content-end ko-gap-3 ko-pt-2"><button id="batal-modal-anggota" type="button" class="btn ko-button ko-radius-control border ko-border-slate-200 ko-px-5 ko-py-2-5 ko-text-sm fw-semibold">Batal</button><button type="submit" class="btn ko-button ko-radius-control ko-bg-brand-600 ko-px-5 ko-py-2-5 ko-text-sm fw-bold text-white">Simpan anggota</button></div>
@@ -202,8 +226,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('anggota-nama').value = row?.querySelector('.nama-anggota').textContent.trim() ?? '';
         document.getElementById('anggota-email').value = row?.querySelector('.email-anggota').textContent.trim() ?? '';
         document.getElementById('anggota-status').value = row?.dataset.status ?? 'aktif';
-        passwordFields.disabled = !!row;
-        passwordFields.classList.toggle('d-none', !!row);
+        form.dataset.passwordOptional = String(!!row);
+        passwordFields.querySelectorAll('input').forEach(input => { input.required = !row; });
+        document.querySelector('label[for="anggota-password"]').textContent = row ? 'Kata sandi baru (opsional)' : 'Kata sandi awal';
+        const passwordButton = passwordFields.querySelector('[data-password-toggle="anggota-password"]');
+        passwordButton.dataset.label = row ? 'kata sandi baru' : 'kata sandi awal';
+        document.getElementById('anggota-password-help').textContent = (row ? 'Kosongkan kedua kolom jika kata sandi tidak diubah. Reset mencabut sesi lama anggota. ' : '') + 'Gunakan kata sandi unik, minimal 12 karakter, dengan huruf besar/kecil, angka dan simbol. Sampaikan hanya kepada pemilik akun melalui saluran privat.';
         resetPasswords();
         dialog.show(button);
     };
@@ -218,6 +246,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modal.dataset.reopen === 'true') dialog.show();
     document.querySelectorAll('.arsip-anggota').forEach(form => form.addEventListener('submit', event => {
         if (!window.confirm('Arsipkan anggota ini? Akun akan dinonaktifkan, tetapi riwayat keuangan tidak dihapus.')) event.preventDefault();
+    }));
+    document.querySelectorAll('.pulihkan-anggota').forEach(form => form.addEventListener('submit', event => {
+        const status = form.elements.status_akun.value === 'aktif' ? 'aktif dan dapat login kembali' : 'nonaktif dan belum dapat login';
+        if (!window.confirm(`Pulihkan akun anggota ini sebagai ${status}? Identitas dan seluruh riwayat keuangan tetap dipertahankan.`)) event.preventDefault();
     }));
     // Tidak mencegat submit tambah/edit: browser mengirim form ke controller Laravel.
 });

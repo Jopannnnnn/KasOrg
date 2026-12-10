@@ -44,11 +44,13 @@
             @endif
         </div>
         @if ($payment->status === 'menunggu')
-            <form method="POST" action="{{ route('admin.verifikasi.update', $payment) }}">
+            <form novalidate method="POST" action="{{ route('admin.verifikasi.update', $payment) }}">
                 @csrf
                 <input type="hidden" name="_modal" value="verifikasi-{{ $payment->id }}">
                 <label class="mt-6 flex items-start gap-3 text-sm leading-relaxed"><input name="konfirmasi" value="1" type="checkbox" class="mt-1 h-4 w-4 accent-[#172554]"><span>Saya telah memeriksa penerimaan tunai atau mencocokkan nominal, tanggal, pengirim, dan dana masuk pada mutasi rekening.</span></label>
+                <x-field-error name="konfirmasi" :context="'verifikasi-'.$payment->id" />
                 <label class="mt-6 block text-sm font-semibold">Alasan penolakan (wajib jika menolak)<textarea name="alasan_penolakan" maxlength="255" rows="3" class="mt-2 w-full resize-y rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-brand-600" placeholder="Jelaskan hal yang perlu diperbaiki anggota">{{ old('_modal') === 'verifikasi-'.$payment->id ? old('alasan_penolakan') : '' }}</textarea></label>
+                <x-field-error name="alasan_penolakan" :context="'verifikasi-'.$payment->id" />
                 <div class="mt-5 flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-4"><button type="submit" name="keputusan" value="ditolak" class="rounded-xl border border-red-200 px-5 py-2.5 font-semibold text-red-600 hover:bg-red-50">Tolak pembayaran</button><button type="submit" name="keputusan" value="disetujui" class="rounded-xl bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800">Setujui pembayaran</button></div>
             </form>
         @else

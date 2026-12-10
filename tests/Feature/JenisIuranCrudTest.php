@@ -101,6 +101,21 @@ class JenisIuranCrudTest extends TestCase
         return array_replace(['nama' => 'Iuran kegiatan', 'nominal' => '120000.50', 'deskripsi' => 'Kegiatan kampus', 'aktif' => '1'], $overrides);
     }
 
+    private function element(\DOMXPath $xpath, string $expression): \DOMElement
+    {
+        $nodes = $xpath->query($expression);
+        if ($nodes === false) {
+            $this->fail('Ekspresi XPath tidak valid: '.$expression);
+        }
+        $this->assertSame(1, $nodes->length, 'Harus ditemukan tepat satu elemen: '.$expression);
+        $element = $nodes->item(0);
+        if (! $element instanceof \DOMElement) {
+            $this->fail('Hasil XPath harus berupa elemen HTML: '.$expression);
+        }
+
+        return $element;
+    }
+
     private function bill(): TagihanIuran
     {
         return TagihanIuran::create([
@@ -152,8 +167,7 @@ class JenisIuranCrudTest extends TestCase
         $document = new \DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new \DOMXPath($document);
-        $this->assertSame(1, $xpath->query('//*[@id="modal-jenis"]')->length);
-        $modal = $xpath->query('//*[@id="modal-jenis"]')->item(0);
+        $modal = $this->element($xpath, '//*[@id="modal-jenis"]');
         $classes = preg_split('/\s+/', trim($modal->getAttribute('class')));
         // Bootstrap menyembunyikan .modal tanpa .show; bukan class hidden Tailwind.
         $this->assertContains('modal', $classes);
@@ -164,7 +178,7 @@ class JenisIuranCrudTest extends TestCase
         $this->assertTrue($modal->hasAttribute('data-bootstrap-finance-modal'));
         $response->assertSee('const errorModal = null;', false);
         $this->assertSame(0, $xpath->query('//input[@name="_return"]')->length);
-        $this->assertSame(route('admin.iuran'), $xpath->query('//a[normalize-space(.)="Kembali ke tagihan"]')->item(0)->getAttribute('href'));
+        $this->assertSame(route('admin.iuran'), $this->element($xpath, '//a[normalize-space(.)="Kembali ke tagihan"]')->getAttribute('href'));
     }
 
     public function test_validation_without_referer_returns_to_management_and_preserves_create_input(): void
@@ -174,7 +188,7 @@ class JenisIuranCrudTest extends TestCase
         ]))->assertRedirect(route('admin.iuran.jenis.index'))->assertSessionHasErrors('nominal')
             ->assertSessionHasInput('nama', 'Iuran kegiatan')->assertSessionHasInput('nominal', '0')
             ->assertSessionHasInput('_modal', 'modal-jenis');
-        $this->get(route('admin.iuran.jenis.index'))->assertOk()->assertSee('Nominal harus lebih besar dari 0.')
+        $this->get(route('admin.iuran.jenis.index'))->assertOk()->assertSee('Nominal harus lebih besar dari Rp0.')
             ->assertSee('value="Iuran kegiatan"', false)->assertSee('value="0"', false);
         $this->assertDatabaseCount('jenis_iuran', 1);
     }
@@ -200,15 +214,15 @@ class JenisIuranCrudTest extends TestCase
     public function test_edit_validation_preserves_filters_page_and_correct_modal_input(): void
     {
         $url = $this->paginatedEditFailure();
-        $response = $this->get($url)->assertOk()->assertSee('Nominal harus lebih besar dari 0.');
+        $response = $this->get($url)->assertOk()->assertSee('Nominal harus lebih besar dari Rp0.');
         $document = new \DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new \DOMXPath($document);
         $prefix = '//*[@id="edit-jenis-'.$this->type->id.'"]';
-        $this->assertSame('Koreksi tersimpan', $xpath->query($prefix.'//input[@name="nama"]')->item(0)->getAttribute('value'));
-        $this->assertSame('0', $xpath->query($prefix.'//input[@name="nominal"]')->item(0)->getAttribute('value'));
-        $this->assertSame('Input belum disimpan', $xpath->query($prefix.'//textarea')->item(0)->textContent);
-        $this->assertSame('', $xpath->query('//*[@id="modal-jenis"]//input[@name="nama"]')->item(0)->getAttribute('value'));
+        $this->assertSame('Koreksi tersimpan', $this->element($xpath, $prefix.'//input[@name="nama"]')->getAttribute('value'));
+        $this->assertSame('0', $this->element($xpath, $prefix.'//input[@name="nominal"]')->getAttribute('value'));
+        $this->assertSame('Input belum disimpan', $this->element($xpath, $prefix.'//textarea')->textContent);
+        $this->assertSame('', $this->element($xpath, '//*[@id="modal-jenis"]//input[@name="nama"]')->getAttribute('value'));
     }
 
     public function test_successful_actions_keep_management_filters_and_flash_success(): void
@@ -289,7 +303,7 @@ class JenisIuranCrudTest extends TestCase
         $this->assertDatabaseCount('jenis_iuran', 1);
         $errors = session('errors')->get($field);
         $this->assertNotEmpty($errors);
-        $this->assertMatchesRegularExpression('/wajib|sudah|harus|Format|melebihi/', $errors[0]);
+        $this->assertMatchesRegularExpression('/wajib|sudah|harus|Format|melebihi|maksimal/', $errors[0]);
     }
 
     public static function invalidData(): array

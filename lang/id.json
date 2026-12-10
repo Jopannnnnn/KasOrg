@@ -1,0 +1,7 @@
+{
+    "The given data was invalid.": "Data yang diberikan tidak valid.",
+    "(and :count more error)": "(dan :count kesalahan lainnya)",
+    "(and :count more errors)": "(dan :count kesalahan lainnya)",
+    "Unauthenticated.": "Silakan masuk terlebih dahulu.",
+    "This action is unauthorized.": "Anda tidak memiliki izin untuk melakukan tindakan ini."
+}

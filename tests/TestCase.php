@@ -83,6 +83,17 @@ TestDatabaseSafety::assertNoCachedConfiguration();
 
 abstract class TestCase extends BaseTestCase
 {
+    public function actingAs(\Illuminate\Contracts\Auth\Authenticatable $user, $guard = null)
+    {
+        parent::actingAs($user, $guard);
+
+        // actingAs mewakili login yang selesai; tes sesi lama menghapus/mengganti
+        // penanda ini secara eksplisit. Pengaman database tidak diubah.
+        return $this->withSession([
+            \App\Support\PasswordSession::KEY => \App\Support\PasswordSession::fingerprint($user),
+        ]);
+    }
+
     public function createApplication()
     {
         TestDatabaseSafety::assertProcessEnvironment();

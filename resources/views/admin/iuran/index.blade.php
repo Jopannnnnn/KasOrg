@@ -37,25 +37,33 @@
     </section>
 </main>
 <x-keuangan-modal id="modal-tagihan" title="Buat tagihan iuran">
-    <form method="POST" action="{{ route('admin.iuran.store') }}" class="space-y-4">
+    <form novalidate method="POST" action="{{ route('admin.iuran.store') }}" class="space-y-4">
         @csrf
         <input type="hidden" name="_modal" value="modal-tagihan">
         <label class="block text-sm font-semibold">Anggota<select name="user_id" required class="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="">Pilih anggota aktif</option>@foreach ($members as $member)<option value="{{ $member->id }}" @selected(old('user_id') == $member->id)>{{ $member->name }} — {{ $member->nim }}</option>@endforeach</select></label>
+        <x-field-error name="user_id" context="modal-tagihan" />
         <label class="block text-sm font-semibold">Jenis iuran<select name="jenis_iuran_id" required class="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="">Pilih jenis iuran</option>@foreach ($types as $type)<option value="{{ $type->id }}" @selected(old('jenis_iuran_id') == $type->id)>{{ $type->nama }} — Rp {{ number_format((float) $type->nominal, 2, ',', '.') }}</option>@endforeach</select></label>
+        <x-field-error name="jenis_iuran_id" context="modal-tagihan" />
         <label class="block text-sm font-semibold">Periode<select name="periode_id" required class="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="">Pilih periode terbuka</option>@foreach ($periods as $period)<option value="{{ $period->id }}" @selected(old('periode_id') == $period->id)>{{ $period->tanggal_mulai->locale('id')->translatedFormat('F Y') }}</option>@endforeach</select></label>
+        <x-field-error name="periode_id" context="modal-tagihan" />
         <label class="block text-sm font-semibold">Jatuh tempo (opsional)<input name="jatuh_tempo" type="date" value="{{ old('jatuh_tempo') }}" class="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm"></label>
+        <x-field-error name="jatuh_tempo" context="modal-tagihan" />
         <p class="rounded-xl bg-brand-50 p-3 text-xs text-brand-700">Nominal ditetapkan dari jenis iuran. Satu anggota hanya memiliki satu tagihan untuk jenis iuran dan periode yang sama.</p>
         <div class="flex justify-end gap-3"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold">Batal</button><button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white">Simpan tagihan</button></div>
     </form>
 </x-keuangan-modal>
 <x-keuangan-modal id="modal-jenis" title="Tambah jenis iuran">
-    <form method="POST" action="{{ route('admin.iuran.jenis.store') }}" class="space-y-4">
+    <form novalidate method="POST" action="{{ route('admin.iuran.jenis.store') }}" class="space-y-4">
         @csrf
         <input type="hidden" name="_modal" value="modal-jenis">
         <label class="block text-sm font-semibold">Nama jenis iuran<input name="nama" value="{{ old('nama') }}" required maxlength="100" class="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm"></label>
+        <x-field-error name="nama" context="modal-jenis" />
         <label class="block text-sm font-semibold">Nominal (Rp)<input name="nominal" type="number" min="0.01" max="9999999999999.99" step="0.01" value="{{ old('nominal') }}" required class="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm"></label>
+        <x-field-error name="nominal" context="modal-jenis" />
         <label class="block text-sm font-semibold">Deskripsi (opsional)<textarea name="deskripsi" maxlength="255" rows="2" class="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm">{{ old('deskripsi') }}</textarea></label>
+        <x-field-error name="deskripsi" context="modal-jenis" />
         <label class="block text-sm font-semibold">Status<select name="aktif" class="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm"><option value="1" @selected(old('aktif', '1') == '1')>Aktif</option><option value="0" @selected(old('aktif', '1') == '0')>Nonaktif</option></select></label>
+        <x-field-error name="aktif" context="modal-jenis" />
         <div class="flex justify-end gap-3"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold">Batal</button><button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white">Simpan jenis iuran</button></div>
     </form>
 </x-keuangan-modal>

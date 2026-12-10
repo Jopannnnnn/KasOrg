@@ -1,6 +1,11 @@
 /* Refan's pre-migration member layout, scoped to this page only.
  * Bootstrap remains responsible for grid, forms, table, pagination and modal.
  */
+/* Kontrol pemulihan hanya muncul di daftar arsip; tombol aksi lama tidak berubah. */
+.kasorg-bootstrap.ko-members-page .ko-members-actions .pulihkan-anggota .ko-restore-button {
+    padding:.5rem .75rem; line-height:1.25; border-radius:8px;
+}
+.kasorg-bootstrap.ko-members-page .pulihkan-anggota { min-width:210px; max-width:260px; }
 .kasorg-bootstrap.ko-members-page .ko-leading-tight { line-height:1.25 !important; }
 .kasorg-bootstrap.ko-members-page .ko-portal-note { line-height:1rem; }
 .kasorg-bootstrap.ko-members-page .ko-topbar { gap:0; }

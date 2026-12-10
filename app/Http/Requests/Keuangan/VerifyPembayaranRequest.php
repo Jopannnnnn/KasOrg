@@ -17,4 +17,16 @@ class VerifyPembayaranRequest extends KeuanganRequest
             'alasan_penolakan' => ['required_if:keputusan,ditolak', 'nullable', 'string', 'max:255'],
         ];
     }
+
+    protected function prepareForValidation(): void
+    {
+        $modal = 'verifikasi-'.$this->route('pembayaran')->getKey();
+        $this->merge(['_modal' => $modal]);
+        request()->merge(['_modal' => $modal]);
+    }
+
+    protected function getRedirectUrl(): string
+    {
+        return route('admin.verifikasi');
+    }
 }

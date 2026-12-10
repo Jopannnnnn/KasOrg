@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\Role;
+use App\Support\PasswordSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,7 @@ class AuthenticatedSessionController extends Controller
 
         // Jangan mengikuti intended URL lintas-role atau kembali ke preview.
         $request->session()->forget('url.intended');
+        $request->session()->put(PasswordSession::KEY, PasswordSession::fingerprint($request->user()));
 
         return redirect()->route($dashboard);
     }
