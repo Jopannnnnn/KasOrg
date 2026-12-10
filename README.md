@@ -15,7 +15,7 @@ KasOrg mengurangi pencatatan anggota/iuran yang tersebar, kesulitan memeriksa pe
 
 Prototype di `bootstrap/*.php` tetap menjadi acuan desain. Adaptasi Laravel/Bootstrap tidak menghapus hak desain atau menjadikannya desain baru integrator. Kontribusi anggota lain mengikuti pekerjaan serta bukti Git kelompok yang sebenarnya, bukan diasumsikan oleh README ini.
 
-> **Status diperiksa 12 November 2026:** checkpoint historis source dan paket test adalah **`0da79415d21d1113ef5b201fed57f6abf88e915b`**. README untuk laporan UTS sudah committed/dipush pada **`c50a717e2c3360ab1ea2611132640f402aaaaedd`**, HEAD branch `jovan/integrasi-laravel` dan head [PR #11](https://github.com/Jopannnnnn/KasOrg/pull/11). PR tersebut **masih terbuka, belum merged** ke default `main` pada **`b0bdc5f5154158dfbb98a5de050dc9fee586b1fb`**. Source portal, API/Postman dan paket test sudah tersedia; perbedaan bersih kedua branch hanya README.md. Kandidat resolusi konflik ini disiapkan di clone terpisah dan **belum committed/dipush**. Di XAMPP, revisi banner Admin dan 53 path lain tetap staged/belum committed; **staged bukan berarti dipush**. Status proyek **DALAM PENGEMBANGAN — BELUM FINAL**.
+> **Paket finalisasi 11 Desember 2026 — DALAM PENGEMBANGAN, BELUM FINAL.** Branch `jovan/integrasi-laravel` memuat validasi Indonesia, reset kata sandi/keamanan sesi, arsip/pemulihan anggota, periode bulanan otomatis dan pengujian pendukung. Basis histori paket adalah `968a4c0`; [PR #11](https://github.com/Jopannnnnn/KasOrg/pull/11) sudah merged. `main` dan tag `mvp-rc` pada checkpoint sebelumnya (`372c2f3`) belum otomatis memuat finalisasi ini. Periksa SHA instalasi dengan `git rev-parse HEAD`; integrasi ke main tetap memerlukan review PR terpisah.
 
 <a id="mulai-cepat"></a>
 
@@ -33,7 +33,7 @@ Pilih satu jalur. Panduan ini untuk **dibaca lalu dilakukan secara manual di kom
 
 Urutan instalasi baru: **buka VS Code → Terminal PowerShell → pilih folder XAMPP/Laragon → clone branch → buka folder KasOrg → Composer → konfigurasi privat → database MySQL baru kosong → APP_KEY baru → migration/seeder → npm ci + build Vite → server → login dua role → uji CRUD Anggota → impor collection dan environment Postman → jalankan 13 request**. Tutorial XAMPP/Laragon menjelaskan tujuan, hasil yang diharapkan dan tindakan saat gagal; perintahnya tidak dijalankan dalam pembaruan dokumentasi ini.
 
-**Batas bukti:** paket portal 9 November lulus **45/45 HTTP/database** pada SQLite terisolasi. Paket API tanggal yang sama lulus **15 tes/148 assertions**, **13 request CLI/51 assertions**, dan **20/20 HTTP tambahan** pada snapshot berbeda. Run 11 November terhadap `0da7941` + banner lokal menghasilkan **215 passed, 2 failed, 0 skipped / 2.880 assertions** untuk Feature + Unit/ExampleTest. Dua gagal karena ekspektasi banner lama, belum diperbaiki; jangan menjumlahkan hasil antar-run. Fresh clone MySQL/MariaDB dan Postman GUI laptop anggota belum dinyatakan lulus. Lihat [tabel D](#uts-pengujian), [skenario CRUD](#uji-crud) dan [panduan Postman](postman/README.md). Tidak ada tes dijalankan ulang untuk README.
+**Batas bukti terbaru:** snapshot lokal lulus **283 passed, 0 failed, 0 skipped / 3.794 assertions** melalui PHPUnit SQLite RAM. Arsip/pemulihan diuji pada MariaDB QA: **54 pemeriksaan HTTP**, **28 pemeriksaan Chrome desktop/mobile**, dan Postman CLI **13 request / 51 assertions** lulus. Bukti periode/reset, upload, instalasi kosong dan error server dipisahkan pada [hasil terbaru](#hasil-terbaru); angka antar-run tidak dijumlahkan. Fresh clone terbaru pada laptop anggota, Postman GUI dan seluruh concurrency keuangan belum dinyatakan lulus.
 
 ## Daftar isi
 
@@ -48,17 +48,17 @@ Urutan instalasi baru: **buka VS Code → Terminal PowerShell → pilih folder X
 - [8. Struktur folder](#struktur), [peta file](#peta-file), dan [alur kode](#alur-kode)
 - [9. Database, relasi, dan arsip Kent](#database)
 - [10. API JSON dan Postman 13 request](#postman)
-- [11. Hasil pengujian](#hasil-uji), [16 skenario CRUD manual](#uji-crud), [checklist laptop anggota](#checklist-laptop), dan [belajar/demo UTS](#belajar-uts)
+- [11. Hasil pengujian](#hasil-uji), [19 skenario CRUD manual](#uji-crud), [checklist laptop anggota](#checklist-laptop), dan [belajar/demo UTS](#belajar-uts)
 - [12. Troubleshooting](#troubleshooting)
 - [13. Status GitHub dan kerja kelompok](#status-github)
-- [Distribusi paket portal 34 path, API/Postman 10 path, dan file yang masih lokal](#distribusi-checkpoint)
+- [Distribusi paket portal, API/Postman, pengujian dan finalisasi terbaru](#distribusi-checkpoint)
 - [14. Batas fitur dan dokumentasi lanjutan](#batas)
 
 <a id="ringkasan-uts"></a>
 
 ## Ringkasan Proyek untuk Laporan UTS
 
-Data berikut disiapkan untuk **Juni, penyusun laporan Kelompok 4**, berdasarkan pemeriksaan dokumentasi 12 November 2026. Ini bukan laporan akademik final, bukti production-ready, atau hasil pengujian baru. Acuan: [soal UTS](docs/referensi-dosen/Ketentuan-UTS-PWL.pdf), [Modul 01](docs/referensi-dosen/Modul-01-Kontrak-Kuliah.pdf), [Modul 02](docs/referensi-dosen/Modul-02-Requirements-UIUX.pdf), dan [draf kebutuhan KasOrg](docs/referensi-dosen/Requirement-KasOrg-Kelompok4-DRAFT.pdf). PDF UTS lampiran pengguna identik hash SHA-256 dengan salinan soal di repository.
+Data berikut disiapkan untuk **Juni, penyusun laporan Kelompok 4**, berdasarkan source, metadata GitHub dan bukti QA yang diperbarui **10 Desember 2026**. README bukan laporan akademik final atau bukti production-ready. Acuan: [soal UTS](docs/referensi-dosen/Ketentuan-UTS-PWL.pdf), [Modul 01](docs/referensi-dosen/Modul-01-Kontrak-Kuliah.pdf), [Modul 02](docs/referensi-dosen/Modul-02-Requirements-UIUX.pdf), dan [draf KasOrg](docs/referensi-dosen/Requirement-KasOrg-Kelompok4-DRAFT.pdf).
 
 **Aturan untuk pembaca/AI:** pertahankan tanggal, SHA/snapshot, lingkungan, metode dan keterbatasan bukti. Source tersedia tidak berarti tes lulus; staged tidak berarti committed/dipush; SQLite tidak membuktikan MySQL. Gunakan **Belum diverifikasi** bila bukti tidak cukup dan **Belum tersedia** bila artefak tidak ditemukan pada lokasi yang diperiksa. Jangan mengubah rencana atau hasil historis menjadi klaim pengujian terbaru.
 
@@ -71,9 +71,9 @@ Data berikut disiapkan untuk **Juni, penyusun laporan Kelompok 4**, berdasarkan 
 | Pengguna / fokus MVP | Admin dan Anggota; demo utama CRUD Anggota dengan login, Dashboard, validasi, role/403, API dan logout. | [routes/web.php](routes/web.php), [Role](app/Models/Role.php); modul lain tetap pengembangan/testing. |
 | Backend | PHP ^8.2, Laravel v12.70.1, MVC, Eloquent, Blade; Dompdf v3.1.2. | [composer.json](composer.json), [composer.lock](composer.lock); versi lock bukan versi runtime semua laptop. |
 | Frontend / aset | Bootstrap 5.3.8 + CSS KasOrg pada MVP; Tailwind legacy pada halaman tambahan; Vite 7.3.7; Plus Jakarta Sans dan Lucide. | [package.json](package.json), [package-lock.json](package-lock.json), [Vite](vite.config.js), [layout](resources/views/layouts/app.blade.php). Tidak seluruh halaman sudah Bootstrap. |
-| Database | MySQL/MariaDB; kasorg_dev operasional integrator; kasorg_local hanya contoh database baru. | Migration sumber struktur resmi; seeder sumber data awal; Model penghubung Eloquent. Database tidak diakses dalam audit ini. |
+| Database | MySQL/MariaDB; kasorg_dev operasional, kasorg_local contoh instalasi baru, database QA terpisah. | Audit read-only 10 Desember: MariaDB 10.4.28, 11 migration/tidak tertunda, 16 tabel dan 14 kolom FK; data operasional tidak diubah. |
 | Pengujian / distribusi | PHPUnit 11.5.57; paket pengamanan dan test 15 file sudah committed pada 0da7941. | [phpunit.xml](phpunit.xml), [TestCase](tests/TestCase.php), [Feature](tests/Feature/), [Support](tests/Support/), [Browser](tests/Browser/). Hasil run dipisahkan pada tabel D. |
-| Checkpoint | Source/test historis: `0da7941`; README yang sudah dipush/head PR #11: `c50a717e2c3360ab1ea2611132640f402aaaaedd`; default main: `b0bdc5f5154158dfbb98a5de050dc9fee586b1fb`. | PR #11 terbuka/belum merged. Main memiliki tujuh commit eksklusif dan branch Jovan satu commit eksklusif; selisih bersih hanya README. Source aplikasi/test sudah ada di main, tetapi demo/tag belum dibuktikan. |
+| Checkpoint | Finalisasi 11 Desember di branch jovan/integrasi-laravel, berbasis 968a4c0; histori portal/API/test tetap dipertahankan. | PR #11 sudah merged; paket ini memerlukan PR baru ke main. Tag mvp-rc lama tidak membuktikan finalisasi telah didemokan. |
 
 ### B. Pembagian tanggung jawab anggota
 
@@ -90,17 +90,17 @@ Jumlah commit tidak selalu sama dengan kontribusi sebenarnya. Total commit per a
 
 | Fitur | Pengguna | Implementasi | Status Pengujian | Bukti/File Sumber |
 | --- | --- | --- | --- | --- |
-| Login/logout Admin dan Anggota | Kedua role | Session Laravel, hash password, CSRF, regenerasi session, akun aktif dan logout POST. | Bukti HTTP SQLite historis tersedia; dua assertion banner Admin gagal pada run 11 November, bukan bukti kredensial ditolak. | [Auth Controller](app/Http/Controllers/Auth/AuthenticatedSessionController.php), [AuthenticationTest](tests/Feature/AuthenticationTest.php). |
-| Dashboard kedua role | Admin / Anggota sesuai portal | Ringkasan/grafik/periode dari Service bersama, informasi tagihan dan proyeksi data sesuai role. | Portal/fixture diuji pada snapshot masing-masing; banner Admin lokal belum sesuai dua assertion lama. | [RingkasanKasController](app/Http/Controllers/RingkasanKasController.php), [RingkasanKasTest](tests/Feature/RingkasanKasTest.php). |
-| CRUD Data Anggota | Admin; Anggota ditolak | Tambah, daftar/cari/filter/pagination, edit, aktif/nonaktif dan soft delete; Request, Policy dan perlindungan demo. | HTTP/database/browser SQLite tersedia pada cakupan yang diuji; MySQL laptop anggota belum diverifikasi. | [AnggotaController](app/Http/Controllers/Admin/AnggotaController.php), [UserPolicy](app/Policies/UserPolicy.php), [AnggotaCrudTest](tests/Feature/AnggotaCrudTest.php). |
-| Jenis Iuran dan Tagihan | Admin mengelola; Anggota membaca tagihan sendiri | CRUD master, penerbitan individual, snapshot nominal dan unique anggota–jenis–periode. | Feature Test SQLite tersedia dan ikut run 11 November; bukan bukti locking MySQL/penerbitan massal. | [JenisIuranService](app/Services/JenisIuranService.php), [IuranService](app/Services/IuranService.php), [JenisIuranCrudTest](tests/Feature/JenisIuranCrudTest.php). |
-| Pembayaran tunai dan transfer | Anggota mengajukan; Admin memverifikasi | Pengajuan menunggu; penerimaan tunai/mutasi rekening dicocokkan manual. Tidak ada payment gateway/API bank. | Skenario pembayaran SQLite tersedia; alur nyata MySQL/multiproses belum diverifikasi pada snapshot terbaru. | [PembayaranController](app/Http/Controllers/PembayaranController.php), [PembayaranFlowTest](tests/Feature/PembayaranFlowTest.php). |
-| Upload bukti transfer | Pemilik / Admin berwenang | Gambar tervalidasi maksimal 5 MB, disk privat dan route berotorisasi, bukan public URL. | Skenario file/privasi memakai storage fixture; bukan pemeriksaan bukti organisasi nyata. | [StorePembayaranRequest](app/Http/Requests/Keuangan/StorePembayaranRequest.php), [filesystems](config/filesystems.php), [Policy](app/Policies/PembayaranIuranPolicy.php). |
-| Verifikasi pembayaran Admin | Admin | Setuju/tolak; approval atomik membuat satu pemasukan, menunggu/ditolak tidak menambah kas. | Test SQLite tersedia; locking MariaDB dan risiko pengakuan lintas periode belum tuntas. | [IuranService::verify](app/Services/IuranService.php), [PembayaranFlowTest](tests/Feature/PembayaranFlowTest.php). |
-| Transaksi Kas | Admin mengelola; Anggota lewat proyeksi baca | CRUD manual/soft delete, kategori/periode tervalidasi, transaksi otomatis dilindungi. | TransaksiManualTest masuk run SQLite 11 November; bukan bukti alur penuh MySQL. | [TransaksiManualService](app/Services/TransaksiManualService.php), [TransaksiManualTest](tests/Feature/TransaksiManualTest.php). |
-| Laporan/PDF | Kedua role sesuai izin | Filter, rincian dan PDF memakai sumber perhitungan sama; proyeksi data mengikuti role. | LaporanKeuanganTest termasuk pemeriksaan PDF dalam run SQLite 11 November. Paket portal 45/45 sebelumnya tidak mencakup PDF aktual. | [LaporanController](app/Http/Controllers/LaporanController.php), [PDF Blade](resources/views/laporan/pdf.blade.php), [LaporanKeuanganTest](tests/Feature/LaporanKeuanganTest.php). |
-| Transparansi | Kedua role | Informasi kas, grafik/alokasi/filter tanpa bukti transfer/catatan pembayaran pribadi. | RingkasanKasTest mencakup privasi dan saldo SQLite; bukan penyelesaian seluruh aturan bisnis. | [RingkasanKasService](app/Services/RingkasanKasService.php), [Blade transparansi](resources/views/transparansi/index.blade.php). |
-| API JSON dan Postman | Session dua role; collection memakai Admin | Dua GET: /api/kategori-transaksi dan /api/transparansi/ringkasan; validasi, status dan envelope JSON. | Bukti 9 November: API 15 tes/148 assertions; CLI 13 request/51 assertions; HTTP tambahan 20/20. Belum GUI laptop anggota. | [routes/api.php](routes/api.php), [KasApiTest](tests/Feature/KasApiTest.php), [panduan Postman](postman/README.md). |
+| Login/logout Admin dan Anggota | Kedua role | Session Laravel, hash password, CSRF, regenerasi session, akun aktif dan logout POST. | Login dua role, CSRF, regenerasi sesi serta pencabutan sesi lama diuji SQLite dan HTTP MariaDB QA. | [Auth Controller](app/Http/Controllers/Auth/AuthenticatedSessionController.php), [AuthenticationTest](tests/Feature/AuthenticationTest.php). |
+| Dashboard kedua role | Admin / Anggota sesuai portal | Ringkasan/grafik/role dari Service; periode berjalan dibuat saat Dashboard dibuka menurut Asia/Jakarta, tanpa carry-forward. | Regresi SQLite dan HTTP/browser QA lulus pada cakupan yang diuji; periode Jakarta otomatis, saldo awal Rp0. | [RingkasanKasController](app/Http/Controllers/RingkasanKasController.php), [RingkasanKasTest](tests/Feature/RingkasanKasTest.php). |
+| CRUD Data Anggota | Admin; Anggota ditolak | Tambah, cari/filter/pagination, edit, reset password, status, arsip dan pulihkan; Policy dan perlindungan demo. | Arsip/pemulihan: 54 pemeriksaan HTTP dan 28 browser MariaDB QA lulus; ID/identitas/hash/riwayat tetap sama. | [AnggotaController](app/Http/Controllers/Admin/AnggotaController.php), [UserPolicy](app/Policies/UserPolicy.php), [AnggotaCrudTest](tests/Feature/AnggotaCrudTest.php). |
+| Jenis Iuran dan Tagihan | Admin mengelola; Anggota membaca tagihan sendiri | CRUD master, penerbitan individual, snapshot nominal dan unique anggota–jenis–periode. | CRUD/validasi SQLite dan skenario individual/duplikat HTTP MariaDB QA lulus; bukan penerbitan massal. | [JenisIuranService](app/Services/JenisIuranService.php), [IuranService](app/Services/IuranService.php), [JenisIuranCrudTest](tests/Feature/JenisIuranCrudTest.php). |
+| Pembayaran tunai dan transfer | Anggota mengajukan; Admin memverifikasi | Pengajuan menunggu; penerimaan tunai/mutasi rekening dicocokkan manual. Tidak ada payment gateway/API bank. | SQLite dan skenario HTTP MariaDB QA terpilih lulus; bukan transfer bank nyata atau semua race multiproses. | [PembayaranController](app/Http/Controllers/PembayaranController.php), [PembayaranFlowTest](tests/Feature/PembayaranFlowTest.php). |
+| Upload bukti transfer | Pemilik / Admin berwenang | Gambar tervalidasi maksimal 5 MB, disk privat dan route berotorisasi, bukan public URL. | HTTP/browser QA menerima tepat 5.242.880 byte, menolak file lebih besar/format invalid tanpa penyimpanan invalid. | [StorePembayaranRequest](app/Http/Requests/Keuangan/StorePembayaranRequest.php), [filesystems](config/filesystems.php), [Policy](app/Policies/PembayaranIuranPolicy.php). |
+| Verifikasi pembayaran Admin | Admin | Setuju/tolak; approval atomik membuat satu pemasukan, menunggu/ditolak tidak menambah kas. | SQLite dan HTTP MariaDB QA menguji approval/retry; locking approval multiproses terbaru belum diuji. | [IuranService::verify](app/Services/IuranService.php), [PembayaranFlowTest](tests/Feature/PembayaranFlowTest.php). |
+| Transaksi Kas | Admin mengelola; Anggota lewat proyeksi baca | CRUD manual/soft delete, kategori/periode tervalidasi, transaksi otomatis dilindungi. | Regresi SQLite dan skenario HTTP MariaDB QA lulus pada cakupan terpilih. | [TransaksiManualService](app/Services/TransaksiManualService.php), [TransaksiManualTest](tests/Feature/TransaksiManualTest.php). |
+| Laporan/PDF | Kedua role sesuai izin | Filter, rincian dan PDF memakai sumber perhitungan sama; proyeksi data mengikuti role. | SQLite dan unduhan PDF aktual HTTP MariaDB QA sudah diuji; bukan arsip PDF permanen. | [LaporanController](app/Http/Controllers/LaporanController.php), [PDF Blade](resources/views/laporan/pdf.blade.php), [LaporanKeuanganTest](tests/Feature/LaporanKeuanganTest.php). |
+| Transparansi | Kedua role | Informasi kas, grafik/alokasi/filter tanpa bukti transfer/catatan pembayaran pribadi. | Regresi SQLite dan render HTTP QA mencakup privasi/filter/saldo. | [RingkasanKasService](app/Services/RingkasanKasService.php), [Blade transparansi](resources/views/transparansi/index.blade.php). |
+| API JSON dan Postman | Session dua role; collection memakai Admin | Dua GET: /api/kategori-transaksi dan /api/transparansi/ringkasan; validasi, status dan envelope JSON. | Postman CLI MariaDB QA lulus 13 request/51 assertions; GUI laptop anggota belum diuji. | [routes/api.php](routes/api.php), [KasApiTest](tests/Feature/KasApiTest.php), [panduan Postman](postman/README.md). |
 | Validasi dan error handling | Kedua role | Form Request, Policy, CSRF dan halaman 403/404/500 kustom dengan status asli. | Source/test tersedia; preview/render halaman error berbeda dari kegagalan server nyata. | [Requests](app/Http/Requests/), [errors](resources/views/errors/), [bootstrap/app.php](bootstrap/app.php). |
 
 Status seluruh modul tetap **DALAM PENGEMBANGAN/TESTING**. Fokus demo CRUD Anggota bukan izin menghapus scope kas/iuran pada draf. API CRUD hanya disarankan dalam soal; jangan mengklaim dua GET saat ini sebagai CRUD API. Autentikasi API memakai cookie session; token collection adalah **CSRF**, bukan Bearer/Sanctum.
@@ -117,10 +117,10 @@ Status seluruh modul tetap **DALAM PENGEMBANGAN/TESTING**. Fokus demo CRUD Anggo
 | Distribusi suite — 11 November, 0da7941 | Pemeriksaan commit/source 15 path. | Pengamanan PHPUnit, Feature Test dan helper Browser sudah committed/dipush. | [Commit 0da7941](https://github.com/Jopannnnnn/KasOrg/commit/0da79415d21d1113ef5b201fed57f6abf88e915b). | Source test bukan hasil eksekusi; hasil snapshot sebelum banner berubah tidak otomatis berlaku sesudahnya. |
 | Regresi revisi banner — 11 November, 0da7941 + layout lokal | PHPUnit langsung via phpunit.xml; Feature + Unit/ExampleTest, SQLite :memory:, Chrome tersedia. | **217 tes: 215 passed, 2 failed, 0 skipped; 2.880 assertions.** | Output sesi pengujian 11 November; [AuthenticationTest](tests/Feature/AuthenticationTest.php), ekspektasi banner pada baris 135 dan 245 saat diperiksa. | Dua gagal karena teks lama untuk Admin; tidak mencakup tujuh Unit/DemoAccountConfigurationTest atau test SQL lokal. Log mandiri belum ditautkan. |
 | Render banner — 11 November, layout lokal | Fixture Blade di RAM, lint PHP kompilasi dan pemeriksaan manifest, tanpa kernel/DB. | 11 fixture render lulus; banner 45 named route lain tetap; empat entry Vite tersedia. | Catatan sesi; tests/Frontend/bootstrap-render.php tersedia lokal/staged. | Bukan pixel comparison browser XAMPP atau bukti query database; tidak dijalankan ulang untuk README. |
-| Fresh clone MySQL/MariaDB dan Postman GUI laptop anggota | Rencana instalasi/uji manual di database baru milik penguji. | **Belum diverifikasi.** | [Checklist laptop](#checklist-laptop), [16 skenario CRUD](#uji-crud). | Catat tanggal, penguji, SHA, versi DB dan screenshot tersensor; jangan diisi memakai hasil SQLite. |
-| Demo main/tag rilis | Smoke end-to-end dan verifikasi deliverable. | Source main ditemukan; tag remote mvp-rc belum ditemukan; demo tag **belum diverifikasi**. | Metadata GitHub dan [soal UTS](docs/referensi-dosen/Ketentuan-UTS-PWL.pdf). | Tugas README tidak membuat tag, melakukan merge atau menjalankan demo. |
+| Fresh clone MySQL/MariaDB dan Postman GUI laptop anggota | Rencana instalasi/uji manual di database baru milik penguji. | **Belum diverifikasi.** | [Checklist laptop](#checklist-laptop), [19 skenario CRUD](#uji-crud). | Catat tanggal, penguji, SHA, versi DB dan screenshot tersensor; jangan diisi memakai hasil SQLite. |
+| Demo main/tag rilis | Metadata GitHub 10 Desember dan rencana smoke end-to-end. | Tag mvp-rc ditemukan pada 372c2f3; revisi source lokal belum masuk tag, demo tag terbaru **belum diverifikasi**. | Metadata remote dan [soal UTS](docs/referensi-dosen/Ketentuan-UTS-PWL.pdf). | Finalisasi ini tidak membuat/memindahkan tag atau melakukan merge. |
 
-Angka audit lama bukan hasil ulang README. Jangan mencampur snapshot atau menuliskan seluruh regresi hijau ketika dua assertion masih gagal. Tidak ada tes/database/browser dijalankan pada tugas dokumentasi ini; bukti yang belum mempunyai log/screenshot mandiri diberi batas secara eksplisit.
+Baris 9–11 November di atas adalah **riwayat**, bukan status kegagalan saat ini. Dua assertion banner historis sudah diperbaiki tanpa menghapus pemeriksaan keamanan. Hasil terbaru ada pada [bagian pengujian terbaru](#hasil-terbaru); jangan mencampur snapshot atau menjumlahkan antar-run.
 
 ### E. Ringkasan database
 
@@ -138,7 +138,7 @@ Angka audit lama bukan hasil ulang README. Jangan mencampur snapshot atau menuli
 | cache, cache_locks | Infrastruktur cache opsional. | Tidak ada FK domain pada migration ini. | [create_cache](database/migrations/0001_01_01_000001_create_cache_table.php). |
 | jobs, job_batches, failed_jobs | Infrastruktur queue opsional. | Tidak ada FK domain pada migration ini. | [create_jobs](database/migrations/0001_01_01_000002_create_jobs_table.php). |
 
-Migration adalah sumber struktur resmi; [seeder](database/seeders/) sumber data awal, [Model](app/Models/) penghubung Eloquent. transaksi_kas tidak mempunyai periode_id; laporan memakai rentang tanggal transaksi. Kedua SQL historis bukan database aktif atau installer Laravel. Pemindahan arsip sudah staged, belum committed; isi arsip tidak dibaca. Perbedaan rancangan Kent dan adaptasi dijelaskan pada [bagian database](#database), bukan dianggap kewajiban Laravel mengganti desain awal.
+Migration adalah sumber struktur resmi; [seeder](database/seeders/) sumber data awal, [Model](app/Models/) penghubung Eloquent. transaksi_kas tidak mempunyai periode_id; laporan memakai rentang tanggal transaksi. SQL historis bukan database aktif atau installer Laravel. SQL awal Kent dikeluarkan dari snapshot publikasi untuk privasi; atribusi dan histori kontribusi tetap dipertahankan. Lihat [bagian database](#database).
 
 ### F. Ringkasan kontribusi Git
 
@@ -164,7 +164,7 @@ Nomor PR berasal dari pesan merge pada riwayat Git yang tersedia; detail review/
 | Kontribusi/PR | [Repository](https://github.com/Jopannnnnn/KasOrg), tabel F dan riwayat PR #1–#5. | Cocokkan artefak dengan pemilik; bukan hanya jumlah commit. | Riwayat tersedia; review/approval dan lembar kontribusi belum diverifikasi. |
 | Screenshot, ERD, laporan PDF dan PPTX final | Lokasi paket penyerahan belum ditetapkan pada repository yang diperiksa. | Pilih bukti asli tersensor, nomor/judul, tanggal dan SHA; gunakan template PPT dosen. | Belum tersedia sebagai paket penyerahan terverifikasi. |
 | Lampiran penggunaan AI / lembar kontribusi | Lokasi final perlu dikonfirmasi tim. | AI diungkapkan dan kontribusi ditandatangani sesuai ketentuan dosen. | Belum diverifikasi. |
-| Tag/demo rilis | refs/tags/mvp-rc di repository. | Tag remote belum ditemukan saat diperiksa; source main ada, demo tag belum dibuktikan. | Belum tersedia pada refs remote yang diperiksa. |
+| Tag/demo rilis | [Tag mvp-rc](https://github.com/Jopannnnnn/KasOrg/tree/mvp-rc) pada 372c2f3. | Tag ditemukan pada audit 10 Desember; source revisi lokal belum masuk tag ini. | Tersedia; demo/pembaruan tag revisi baru memerlukan keputusan kelompok. |
 
 ### H. Peta bahan BAB I–VI
 
@@ -175,11 +175,11 @@ Soal UTS menetapkan **15–30 halaman isi**; target **20–22 halaman** adalah r
 | I — Pendahuluan | Identitas, masalah, tujuan, batas MVP dan peran A–B. | Rumusan masalah, konteks pengguna nyata dan ruang lingkup yang disepakati. |
 | II — Analisis & Perancangan | Matriks C, draf FR/NFR, relasi E, alur MVC dan endpoint. | MoSCoW final, flow, wireframe, ERD/kamus data dan matriks validasi aktual. |
 | III — Implementasi MVP | Teknologi A, peta file, Controller/Request/Policy/Service, Blade Bootstrap/legacy. | Screenshot asli/cuplikan pendek; jelaskan session/CSRF, bukan mengarang Bearer token. |
-| IV — Pengujian & Integrasi | Tabel D, 16 skenario CRUD dan checklist laptop. | Bukti asli bertanggal/SHA, hasil vs harapan, bug list termasuk dua assertion gagal dan Definition of Done. |
+| IV — Pengujian & Integrasi | Tabel D, skenario CRUD dan checklist laptop. | Bukti asli bertanggal/snapshot, hasil vs harapan, riwayat bug yang sudah diperbaiki dan keterbatasan; bukan mengulang dua kegagalan banner historis sebagai bug aktif. |
 | V — Manajemen Proyek & Kolaborasi | Tabel B/F/G, riwayat commit/PR dan roadmap M1–M3. | Rencana vs realisasi, Issues/Projects/review yang benar-benar ada, kendala dan lembar kontribusi. |
 | VI — Penutup | Status fitur dan keterbatasan. | Kesimpulan berbasis bukti; rencana pertemuan 9–16: keamanan, performa, deploy, testing dan finalisasi. |
 
-Konfirmasi tim sebelum penyerahan: identitas/NIM sampul, alias Git, scope vs draf, Figma/ERD, hasil MySQL dan Postman GUI, log/screenshot, dua assertion banner, privasi arsip SQL, PDF/PPTX/lampiran AI, main/tag dan demo. Jangan membuat bukti fiktif untuk mengisi tabel.
+Konfirmasi tim: identitas/NIM sampul, alias Git, scope vs draf, Figma/ERD, fresh clone/MySQL dan Postman GUI laptop anggota, bukti tersensor, privasi SQL, PDF/PPTX/lampiran AI, sinkronisasi remote, PR baru dan demo dari tag yang disepakati. Jangan membuat bukti fiktif.
 
 <a id="status"></a>
 
@@ -216,24 +216,24 @@ Acuan penilaian adalah [ketentuan resmi UTS](docs/referensi-dosen/Ketentuan-UTS-
 
 ### Status fitur
 
-CRUD Data Anggota adalah **fitur utama demo UTS**. “Tersedia” berarti source/route operasional ada pada branch pengembangan, bukan fitur final atau sudah lolos MySQL. Hasil SQLite di bawah merujuk [pengujian paket](#hasil-uji), bukan pengujian baru saat menulis README.
+CRUD Data Anggota adalah **fitur utama demo UTS**. Paket branch ini mencakup source portal/API/test beserta periode bulanan, reset kata sandi, arsip/pemulihan dan validasi Indonesia. Status implementasi dibedakan dari hasil pengujian dan kesiapan main/tag; modul keuangan tetap dalam pengembangan/testing.
 
 | Fitur                        | Admin                                                                | Anggota                                                            | Implementasi                                                                                            | Status Pengujian                                                                                                                                                  |
 | ---------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login/logout | Login Admin dan logout POST | Login Anggota dan logout POST | Auth Laravel, hash password, CSRF, regenerasi session dan middleware role. | Portal HTTP/browser 9 November diuji; run 11 November memiliki dua assertion banner Admin gagal, bukan kegagalan kredensial. |
-| Dashboard Admin              | Ringkasan kas, anggota aktif, tagihan, periode dan transaksi terbaru | Dilarang membuka portal Admin                                      | Controller/Service data asli dan Bootstrap, bukan angka mock.                                           | Render/navigasi lulus SQLite dengan data kas awal kosong; variasi finansial MySQL belum diuji.                                                                    |
-| Dashboard Anggota            | Portal terpisah sesuai role                                          | Ringkasan organisasi/pribadi, tagihan dan aktivitas yang diizinkan | Blade Bootstrap dan Service bersama; data pribadi dibatasi pengguna login.                              | Render, login dan smoke desktop/mobile diuji SQLite; bukan regresi seluruh keuangan.                                                                              |
-| **CRUD Data Anggota**        | Create; daftar/cari/filter/pagination; edit; aktif/nonaktif; arsip   | GET/POST Admin ditolak 403                                         | User/Role, Form Request, UserPolicy, CSRF, route model binding dan soft delete.                         | Penyimpanan, edit, status, arsip, validasi, pencarian dan pagination 5+1 lulus SQLite. Form tambah/edit/hapus diuji browser.                                      |
-| Validasi / perlindungan demo | NIM/email wajib unik; password kuat; demo utama dilindungi           | Tidak mengelola anggota                                            | Unique termasuk akun arsip; role ditetapkan server, bukan input bebas.                                  | Input invalid/duplikat dan penolakan hapus demo diuji SQLite; belum semua edge case MySQL.                                                                        |
-| Jenis Iuran | Daftar, tambah, edit, status; hapus hanya jika belum digunakan | Tidak mengelola master | Bootstrap; nominal baru tidak mengubah tagihan lama; riwayat dilindungi. | JenisIuranCrudTest masuk run SQLite 11 November; bukan bukti CRUD/locking MySQL. |
-| Tagihan | Terbitkan individual untuk anggota aktif | Melihat tagihan sendiri | Relasi jenis/periode/anggota dan unique mencegah duplikat; terbit tagihan bukan pemasukan. | Skenario individual tercakup Feature Test SQLite; penerbitan massal dan alur nyata MySQL belum dibuktikan. |
-| Pembayaran / upload | Memeriksa pengajuan sesuai izin | Tunai/transfer, gambar bukti privat, pengajuan ulang | Controller/Service, validasi file dan Policy bukti. | PembayaranFlowTest SQLite/storage fixture tersedia dan masuk run 11 November; bukan bukti transfer bank nyata. |
-| Verifikasi Pembayaran | Setuju/tolak setelah pemeriksaan manual | Melihat hasil pada tagihan | Approval atomik membuat satu pemasukan; menunggu/ditolak bukan kas. | Approval/retry diuji pada SQLite; locking MySQL multiproses dan risiko lintas periode tetap perlu tindak lanjut. |
-| Transaksi Kas Manual | Tambah/edit/soft delete manual pada periode yang diizinkan | Tidak mengelola ledger | Transaksi iuran otomatis dilindungi; kategori sesuai jenis. | TransaksiManualTest masuk run SQLite 11 November; alur penuh MySQL belum dinyatakan lulus. |
-| Transparansi | Melihat informasi organisasi | Melihat informasi organisasi yang diizinkan | Service bersama, filter, alokasi dan tabel tanpa bukti transfer pribadi. | RingkasanKasTest mencakup privasi/filter/saldo SQLite; bukan bukti seluruh aturan bisnis selesai. |
-| Laporan / PDF | Lihat/unduh sesuai periode | Lihat/unduh sesuai izin | Service bersama dan Dompdf, bukan notifikasi unduh palsu. | LaporanKeuanganTest mencakup PDF pada run SQLite 11 November; paket portal 45/45 tanggal 9 November tidak mencakup PDF aktual. |
-| Error 403/404/500            | Pesan Indonesia                                                      | Sama                                                               | Blade kustom mempertahankan status HTTP asli.                                                           | 403 dan 404 nyata diuji; error 500 aktual tidak sengaja dipicu.                                                                                                   |
-| API JSON / Postman           | Dua GET melalui session; collection memakai Admin                    | Dua GET sesuai role, tanpa akses Dashboard Admin                   | **Sudah committed/dipush pada ad03cc5**: 7 path API dan 3 file Postman; tersedia pada clone branch ini. | SQLite terisolasi: 15 tes/148 assertions; CLI 13 request/51 assertions; HTTP tambahan 20/20. Bukan bagian 45/45 portal atau bukti MySQL/GUI laptop anggota lulus. |
+| Login/logout | Login Admin dan logout POST | Login Anggota dan logout POST | Auth Laravel, hash password, CSRF, regenerasi session dan middleware role. | SQLite dan HTTP MariaDB QA lulus; sesi lama setelah reset/arsip ditolak. |
+| Dashboard Admin              | Ringkasan kas, anggota aktif, tagihan, periode dan transaksi terbaru | Dilarang membuka portal Admin                                      | Controller/Service data asli dan Bootstrap, bukan angka mock.                                           | Regresi SQLite dan render HTTP/browser QA lulus; periode otomatis Jakarta dengan saldo awal Rp0. |
+| Dashboard Anggota            | Portal terpisah sesuai role                                          | Ringkasan organisasi/pribadi, tagihan dan aktivitas yang diizinkan | Blade Bootstrap dan Service bersama; data pribadi dibatasi pengguna login.                              | SQLite dan HTTP/browser QA lulus; data pribadi/role tetap dibatasi. |
+| **CRUD Data Anggota**        | Tambah, daftar/cari/filter/pagination, edit/reset, aktif/nonaktif, arsip dan pulihkan | GET/POST Admin ditolak 403                                         | User/Role, Request, Policy, CSRF, SoftDeletes dan pemulihan row/ID asli. | Create/read/update/status/reset/arsip/pulihkan diuji SQLite dan MariaDB QA; 54 HTTP + 28 browser untuk arsip/pemulihan. |
+| Validasi / perlindungan demo | NIM/email wajib unik; password kuat; demo utama dilindungi           | Tidak mengelola anggota                                            | Unique termasuk akun arsip; role ditetapkan server, bukan input bebas.                                  | Pesan Indonesia, duplikat MariaDB dan perlindungan demo diuji. Password anggota baru/reset minimal 12 karakter, maksimal 72 byte. |
+| Jenis Iuran | Daftar, tambah, edit, status; hapus hanya jika belum digunakan | Tidak mengelola master | Bootstrap; nominal baru tidak mengubah tagihan lama; riwayat dilindungi. | Regresi SQLite dan skenario HTTP/browser MariaDB QA lulus; bukan seluruh concurrency. |
+| Tagihan | Terbitkan individual untuk anggota aktif | Melihat tagihan sendiri | Relasi jenis/periode/anggota dan unique mencegah duplikat; terbit tagihan bukan pemasukan. | Penerbitan individual, duplikat dan riwayat diuji; fitur massal tidak ditambahkan. |
+| Pembayaran / upload | Memeriksa pengajuan sesuai izin | Tunai/transfer, gambar bukti privat, pengajuan ulang | Controller/Service, validasi file dan Policy bukti. | HTTP/browser QA menerima tepat 5.242.880 byte; oversize/format invalid ditolak tanpa penyimpanan. |
+| Verifikasi Pembayaran | Setuju/tolak setelah pemeriksaan manual | Melihat hasil pada tagihan | Approval atomik membuat satu pemasukan; menunggu/ditolak bukan kas. | SQLite dan skenario HTTP QA lulus; locking approval multiproses terbaru belum diuji. |
+| Transaksi Kas Manual | Tambah/edit/soft delete manual pada periode yang diizinkan | Tidak mengelola ledger | Transaksi iuran otomatis dilindungi; kategori sesuai jenis. | Regresi SQLite dan skenario HTTP MariaDB QA lulus. |
+| Transparansi | Melihat informasi organisasi | Melihat informasi organisasi yang diizinkan | Service bersama, filter, alokasi dan tabel tanpa bukti transfer pribadi. | Regresi SQLite dan render HTTP QA lulus; bukti privat tidak terbuka. |
+| Laporan / PDF | Lihat/unduh sesuai periode | Lihat/unduh sesuai izin | Service bersama dan Dompdf, bukan notifikasi unduh palsu. | SQLite dan unduhan PDF aktual HTTP MariaDB QA lulus pada cakupan terpilih. |
+| Error 403/404/500            | Pesan Indonesia                                                      | Sama                                                               | Blade kustom mempertahankan status HTTP asli.                                                           | 403/404 dan exception backend 500 diuji terkontrol di QA; lihat hasil terbaru. |
+| API JSON / Postman           | Dua GET melalui session; collection memakai Admin                    | Dua GET sesuai role, tanpa akses Dashboard Admin                   | **Sudah committed/dipush pada ad03cc5**: 7 path API dan 3 file Postman; tersedia pada clone branch ini. | Source dasar sudah di GitHub; Postman CLI MariaDB QA lulus 13 request/51 assertions, bukan GUI laptop anggota. |
 
 Modul keuangan tetap **DALAM PENGEMBANGAN / TESTING**, bukan dihapus atau diganti placeholder. `/ui-preview/*` hanya aktif pada environment local, memakai mock dan tidak menyediakan autentikasi/CRUD sungguhan. Status iuran Data Anggota, badge sidebar dan notifikasi tertentu masih simulasi/belum terhubung.
 
@@ -241,8 +241,8 @@ Modul keuangan tetap **DALAM PENGEMBANGAN / TESTING**, bukan dihapus atau digant
 
 | Istilah                 | Makna                                                                                                    | Bukan berarti                                                                  |
 | ----------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Committed/dipush | Source web, API/Postman dan paket test sudah tercatat sampai 0da7941; source juga ada di main dengan README berbeda. | Demo main/tag sudah diuji atau production-ready. |
-| Working tree lokal | Revisi banner, runner Frontend/Manual, workspace YAML, dokumen tahap dan arsip pindahan masih staged/belum committed. | Staging otomatis mengirim file ke GitHub atau membuatnya wajib untuk boot/API. |
+| Committed/dipush | Snapshot terpilih yang tercatat di histori GitHub; cocokkan SHA instalasi. | Seluruh hasil tes, data lokal atau versi main/tag otomatis identik. |
+| Working tree lokal | Perubahan di komputer pengembang yang belum masuk commit terpilih. | Seluruh file lokal otomatis ikut clone atau aman dipublikasikan. |
 | Fixture frontend        | Geometri/interaksi pada HTML/data buatan terisolasi.                                                     | Login HTTP atau MySQL telah diuji.                                             |
 | Paket SQLite terisolasi | Dependency, migration asli, seeder, HTTP dan browser pada salinan index dengan database baru.            | Fresh clone laptop teman atau perilaku ENUM/DECIMAL/locking MySQL telah lulus. |
 
@@ -269,6 +269,40 @@ Modul keuangan tetap **DALAM PENGEMBANGAN / TESTING**, bukan dihapus atau digant
 - Node.js yang memenuhi Vite 7.3.7: **`^20.19.0 || >=22.12.0`**, beserta npm. Setup integrator sebelumnya berhasil memakai **Node v22.23.4 / npm 10.9.9**. Node digunakan untuk build aset, bukan menggantikan PHP atau MariaDB.
 - Postman Desktop untuk demo API; CLI opsional. Internet diperlukan untuk instalasi dependency, font/ikon, serta fallback CDN bila build tidak ada.
 - `storage/` dan `bootstrap/cache/` dapat ditulis proses PHP; jangan memberi akses global berlebihan atau membagikan file runtime privat.
+
+**Keamanan document root:** web server wajib melayani folder `public`, bukan root repository. Menjalankan Artisan tidak otomatis mengamankan Apache lain yang masih mengekspos folder project di htdocs. Jika menggunakan Artisan, hentikan Apache yang tidak diperlukan melalui pemiliknya atau konfigurasikan pembatasan folder/virtual host secara aman. Akses HTTP ke `.env`, `.git`, log, backup dan bukti privat harus ditolak; jangan menguji dengan mengunduh isinya. `APP_DEBUG=false` tidak menggantikan pembatasan document root ini.
+
+### Pengamanan Apache XAMPP tanpa mengganggu project lain
+
+Untuk KasOrg yang berada di `C:/xampp/htdocs/KasOrg`, pengelola dapat menambahkan aturan berikut pada `C:/xampp/apache/conf/extra/httpd-vhosts.conf` **di luar blok VirtualHost**. File ini harus di-include konfigurasi Apache utama. Aturan khusus path KasOrg menutup akses langsung melalui document root `htdocs`, termasuk ketika menggunakan HTTPS; jangan mengganti document root global yang dipakai phpMyAdmin/project lain.
+
+```apache
+<Directory "C:/xampp/htdocs/KasOrg">
+    Options -Indexes
+    AllowOverride None
+    Require all denied
+</Directory>
+
+<Directory "C:/xampp/htdocs/KasOrg/public">
+    Options +FollowSymLinks -Indexes
+    AllowOverride All
+    Require all granted
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+</Directory>
+```
+
+1. Sebelum mengedit, buat backup privat konfigurasi Apache dan `.env` **di luar `htdocs`/document root dan repository**, dengan izin baca terbatas. Jangan memublikasikan backup.
+2. Sesuaikan kedua path dengan instalasi sendiri; pertahankan `public/.htaccess` Laravel dan jangan membuat symlink dari `public` ke `.env`, repository atau penyimpanan bukti privat. `FollowSymLinks` untuk rewrite bukan izin memublikasikan data privat.
+3. Atur `APP_DEBUG=false` pada `.env` lokal tanpa mengganti APP_KEY, koneksi database atau password demo. Jika config telah dicache, koordinasikan pembaruan cache dengan pengelola dan verifikasi nilai efektif; jangan menampilkan seluruh config/rahasia sebagai diagnostik.
+4. Jalankan `& 'C:\xampp\apache\bin\httpd.exe' -t` di PowerShell; lanjutkan hanya jika **Syntax OK**. Muat ulang Apache secara terkoordinasi melalui pengelola XAMPP. Jangan menghentikan MySQL atau semua layanan untuk memuat ulang Apache.
+5. Dengan aturan di atas, URL aplikasi Apache adalah `http://localhost/KasOrg/public/login`; `/KasOrg/` dan path internal tidak lagi menjadi pintu masuk aplikasi. Artisan tetap menggunakan `http://127.0.0.1:8000/login`. Gunakan satu host/base URL konsisten untuk aset, session dan Postman; perpindahan base path bisa memerlukan login ulang. Pada virtual host khusus, document root tetap harus `public` **dan** jalur lama melalui `htdocs` harus tetap ditutup.
+6. Periksa status tanpa mengunduh isi: `curl.exe --head http://localhost/KasOrg/.env`, lalu ulangi untuk `.git/config`, `composer.json`, `database/`, `app/`, `config/`, `vendor/`, `storage/` dan `docs/`. Semuanya wajib **403 atau 404**, termasuk melalui HTTPS bila aktif. Periksa pula `public/.htaccess`, login, CSS/JS hasil build dan phpMyAdmin. Jangan membagikan cookie/header autentikasi.
+
+Konfigurasi Apache dan `.env` adalah konfigurasi privat mesin, **bukan file paket publikasi Git**; panduan ini yang dibagikan. Pengamanan HTTP lokal tidak menghapus SQL historis sensitif yang sudah ada di GitHub/histori. Penanganannya tetap memerlukan koordinasi Kent/pemilik data dan kelompok; jangan menambah salinan SQL ke commit baru.
+
+**Verifikasi terfokus di mesin integrator setelah pengamanan:** konfigurasi Apache `Syntax OK`, jalur internal melalui HTTP/HTTPS ditolak, Login/aset dan phpMyAdmin tetap tersedia; **77 pemeriksaan HTTP dan 20 pemeriksaan Chrome lulus**. Login/Dashboard terautentikasi dan error 500 diuji pada MariaDB QA terisolasi, bukan database utama. Pemeriksaan nilai efektif konfigurasi tanpa koneksi database memastikan debug mati dan APP_KEY/koneksi database tidak berubah. Ini bukan pengujian fresh clone laptop anggota atau sertifikasi deployment HTTPS: sertifikat XAMPP lokal masih bawaan/self-signed, dan probe HTTPS loopback mengabaikan verifikasi sertifikat hanya untuk menguji pembatasan file.
 
 Periksa dari terminal yang akan digunakan:
 
@@ -339,7 +373,7 @@ Jika terminal belum mengenali PHP, Composer, Git atau Node, selesaikan pemeriksa
     git rev-parse HEAD
     ```
 
-    **Hasil:** folder aktif C:\xampp\htdocs\KasOrg, Test-Path menghasilkan True, branch jovan/integrasi-laravel dan HEAD c50a717e2c3360ab1ea2611132640f402aaaaedd (atau pembaruan berikutnya yang disepakati). Source/test berasal dari checkpoint historis 0da7941; c50a717 memperbarui README saja dan PR #11 belum merged ke main. **Jika gagal:** pilih File → Open Folder secara manual bila command code belum tersedia; pilih Terminal → New Terminal → PowerShell, lalu Set-Location ke root proyek.
+    **Hasil:** root C:\xampp\htdocs\KasOrg, Test-Path True dan branch jovan/integrasi-laravel. Cocokkan SHA clone dengan branch GitHub yang disepakati; main/tag lama bisa berbeda dari finalisasi branch ini. **Jika gagal:** buka folder root yang benar dan terminal PowerShell di sana.
 
 4. **Pasang dependency PHP.** Tujuan: menyediakan Laravel, autoload dan library sesuai lockfile.
 
@@ -413,7 +447,7 @@ Jika terminal belum mengenali PHP, Composer, Git atau Node, selesaikan pemeriksa
 
 12. **Coba dua role dan CRUD Anggota pada data uji.** Tujuan: memastikan integrasi, bukan sekadar halaman tampil. Login dengan email [akun demo](#akun-demo) dan password privat yang baru disiapkan; Admin seharusnya ke Dashboard Admin, Anggota ke Dashboard Anggota. Logout di antara pergantian akun. Gunakan [skenario demo](#pengujian) dengan anggota uji terpisah bila operasi tulis telah disetujui; jangan mengubah akun demo utama.
 
-    **Perintah/aksi:** ikuti [16 skenario CRUD](#uji-crud) melalui browser pada http://127.0.0.1:8000, bukan URL phpMyAdmin. **Hasil yang perlu dibuktikan:** CRUD tersimpan, validasi menolak input salah, Anggota ke Admin mendapat 403 dan logout mengakhiri sesi. **Jika gagal:** lihat [troubleshooting](#troubleshooting), lalu laporkan ke kelompok. Ini rencana verifikasi MySQL di mesin teman, bukan hasil yang sudah lulus.
+    **Perintah/aksi:** ikuti [19 skenario CRUD](#uji-crud) melalui browser pada http://127.0.0.1:8000, bukan URL phpMyAdmin. **Hasil yang perlu dibuktikan:** CRUD tersimpan, validasi menolak input salah, Anggota ke Admin mendapat 403 dan logout mengakhiri sesi. **Jika gagal:** lihat [troubleshooting](#troubleshooting), lalu laporkan ke kelompok. Ini rencana verifikasi MySQL di mesin teman, bukan hasil yang sudah lulus.
 
 13. **Uji API dari paket repository.** Tujuan: menguji session/JSON pada instalasi MySQL sendiri. Di terminal kedua, periksa `php artisan route:list --path=api`; kedua endpoint pada [bagian API](#postman) seharusnya terdaftar. Impor [collection](postman/KasOrg-UTS.postman_collection.json) dan [environment contoh](postman/KasOrg-Local.example.postman_environment.json) ke Postman, isi kredensial Admin hanya secara privat, lalu ikuti [13 request berurutan](postman/README.md). **Hasil yang diharapkan:** 13 request/51 assertions tanpa kegagalan; catat hasil aktual. Browser login tidak berbagi sesi dengan Postman. **Jika gagal:** periksa revisi, server/base_url, cookie dan CSRF; jangan seed ulang/reset database. Keberhasilan di laptop anggota masih perlu dibuktikan.
 
@@ -445,7 +479,7 @@ Jika terminal belum mengenali PHP, Composer, Git atau Node, selesaikan pemeriksa
     Set-Location 'C:\laragon\www\KasOrg'
     ```
 
-    **Hasil:** artisan, composer.json dan resources/ ada. **Jika gagal:** cek jaringan/akses branch/folder existing; jangan gunakan Quick App untuk membuat proyek baru atau menghapus pekerjaan lama. Gunakan checkpoint **0da7941** pada branch integrasi, yang memuat portal, [API/Postman](#postman) dan paket test; README main belum tentu sama.
+    **Hasil:** artisan, composer.json dan resources/ ada; cocokkan revisi dengan checkpoint awal README. Source dasar portal/API/test tersedia, revisi 10 Desember menunggu publikasi. **Jika gagal:** cek akses branch/folder existing; jangan membuat proyek pengganti.
 
 3. **Buka VS Code dan terminal.** Tujuan: menjalankan perintah pada root yang benar.
 
@@ -519,7 +553,7 @@ Jika terminal belum mengenali PHP, Composer, Git atau Node, selesaikan pemeriksa
 
     **Hasil:** http://127.0.0.1:8000/login terbuka dan MySQL tetap berjalan. **Jika gagal:** cek port 8000, key, izin runtime, dependency dan server database. Apache/Nginx Laragon tidak diperlukan untuk Artisan; jangan menganggap tombol Start All saja sudah menjalankan Artisan.
 
-12. **Login dua role dan uji CRUD Anggota.** Tujuan: memverifikasi hasil instalasi sendiri. Gunakan email [demo](#akun-demo) dan password privat; logout saat berpindah akun. Ikuti [16 skenario CRUD](#uji-crud) untuk penyimpanan, validasi, status, arsip dan 403.
+12. **Login dua role dan uji CRUD Anggota.** Tujuan: memverifikasi hasil instalasi sendiri. Gunakan email [demo](#akun-demo) dan password privat; logout saat berpindah akun. Ikuti [19 skenario CRUD](#uji-crud) untuk penyimpanan, validasi, status, arsip dan 403.
 
     **Perintah/aksi:** form browser pada http://127.0.0.1:8000/login. **Hasil:** data tersimpan dan izin role sesuai; bukti SQL hanya dibaca pada database uji sendiri bila perlu memastikan arsip. **Jika gagal:** periksa revisi, session/cookie dan [troubleshooting](#troubleshooting). Tutorial ini **bukan klaim fresh clone Laragon/MySQL telah lulus uji**.
 
@@ -549,6 +583,10 @@ Keduanya **alternatif lingkungan development untuk source KasOrg yang sama**. Da
 <a id="existing"></a>
 
 ## 4. Menjalankan database yang sudah tersedia
+
+**Pembaruan instalasi lama:** backup privat database, `.env` dan upload bersama pemilik sebelum operasi tulis; jangan mengganti APP_KEY. Tinjau status Git dan remote terlebih dahulu; bila ada pekerjaan lokal, hentikan pembaruan dan koordinasikan dengan pemilik. Jangan pull/merge/reset otomatis atau menimpa pekerjaan anggota. Setelah revisi disetujui/diambil di instalasi bersih, install dependency dari lockfile bila berubah, build aset dan tinjau migration tertunda. Audit 10 Desember tidak menemukan migration tertunda di kasorg_dev; periode/reset/restore tidak memerlukan tabel/kolom baru. Jangan seed ulang untuk mengaktifkannya. Sesi sebelum pembaruan keamanan perlu login ulang sekali; reset/arsip berikutnya mencabut sesi akun terkait, bukan pengguna lain.
+
+Pakai satu host/protokol selama login. Cookie tidak dipisahkan berdasarkan port; dua salinan pada host sama memerlukan SESSION_COOKIE berbeda atau host terpisah. Setelah perubahan konfigurasi oleh pemilik, segarkan cache sesuai prosedur pemilik dan ambil form CSRF baru; jangan menonaktifkan CSRF atau merotasi APP_KEY untuk mengatasi 419.
 
 Ini alur komputer integrasi yang sudah memakai **kasorg_dev**, atau komputer lain yang database aplikasinya sudah disiapkan secara sah.
 
@@ -594,6 +632,8 @@ APP_ENV=local
 APP_KEY=
 APP_DEBUG=false
 APP_URL=http://127.0.0.1:8000
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=id
 
 DB_CONNECTION=mysql
 DB_URL=
@@ -606,6 +646,10 @@ DB_CHARSET=utf8mb4
 DB_COLLATION=utf8mb4_unicode_ci
 
 SESSION_DRIVER=file
+SESSION_COOKIE=kasorg_local_session
+SESSION_SECURE_COOKIE=false
+SESSION_HTTP_ONLY=true
+SESSION_SAME_SITE=lax
 CACHE_STORE=file
 QUEUE_CONNECTION=sync
 FILESYSTEM_DISK=local
@@ -626,6 +670,7 @@ KASORG_DEMO_ANGGOTA_PASSWORD=
 | DB_USERNAME / DB_PASSWORD                                 | Isi privat sesuai akun server sendiri. Username kosong harus dilengkapi; password kosong hanya bila akun lokal benar-benar dikonfigurasi demikian. Jangan mengasumsikan root tanpa password. |
 | DB_CHARSET / DB_COLLATION                                 | utf8mb4 / utf8mb4_unicode_ci sesuai config/database.php.                                                                                                                                     |
 | SESSION_DRIVER / CACHE_STORE                              | file: folder runtime lokal, bukan mengharuskan tabel session/cache untuk membuka login.                                                                                                      |
+| SESSION_COOKIE / SESSION_SECURE_COOKIE / SESSION_SAME_SITE | Nama cookie unik per salinan/host; secure=false hanya untuk HTTP loopback, HttpOnly tetap true, SameSite lax. Pada HTTPS gunakan secure=true. Port berbeda tidak memisahkan cookie. |
 | QUEUE_CONNECTION                                          | sync: pekerjaan langsung, tanpa worker queue untuk setup minimum.                                                                                                                            |
 | KASORG_DEMO_ADMIN_PASSWORD / KASORG_DEMO_ANGGOTA_PASSWORD | Isi privat, berbeda, minimal 8 karakter sesuai UserSeeder; bukan password publik bawaan.                                                                                                     |
 
@@ -670,10 +715,12 @@ Sumber: [UserSeeder](database/seeders/UserSeeder.php), [config/demo.php](config/
 - Password baru di-hash oleh cast **hashed** Laravel pada User; login melalui Auth::attempt dan pemeriksaan hash provider, bukan membandingkan plaintext database. Jangan melakukan hashing ganda.
 - Jika nama, NIM, email, role dan status akun demo existing cocok, seeder melewatinya **tanpa menimpa password/atribut**. Konflik identitas termasuk akun arsip membuat seeder berhenti, bukan membuat duplikat/overwrite.
 - Mengganti nilai password environment tidak mereset akun yang sudah ada. Pengecualian minimal 8 untuk dua demo ini tidak melemahkan aturan pengguna nyata.
-- Akun anggota baru dari UI memerlukan password awal minimal **12 karakter**, huruf besar/kecil, angka, simbol dan konfirmasi; maksimum **72 byte**. Admin menyampaikannya secara privat. Edit profil tidak mengganti password; reset mandiri belum tersedia.
+- Anggota baru/reset Admin memerlukan **12 karakter**, huruf besar/kecil, angka, simbol dan konfirmasi; maksimum **72 byte**. Pada Edit, kedua password kosong berarti tidak diubah. Reset mencabut sesi/token lama akun terkait; sampaikan password baru secara privat. Reset mandiri via email belum tersedia.
 - Admin aktif mengelola anggota/iuran/kas; Anggota mengakses kewajiban pribadi dan informasi organisasi yang diizinkan. Anggota membuka `/admin/anggota` atau `/admin/dashboard` mendapat **403**. Tamu menuju login; akun nonaktif/arsip tidak diizinkan melanjutkan akses.
 
 Role backend hanya **admin** dan **anggota**. Bendahara adalah tanggung jawab Admin, bukan role database ketiga. Akun demo utama dilindungi dari perubahan melalui CRUD Anggota. Detail: `docs/DATA_DEMO_UTS.md`.
+
+**Pengelolaan arsip:** pilih Diarsipkan untuk melihat arsip/jumlah terpisah; daftar biasa dan Nonaktif tidak memasukkannya. Pulihkan Akun hanya Admin, wajib pilihan status dan konfirmasi. Default UI nonaktif; pilihan aktif mengizinkan login baru. Restore mengosongkan deleted_at pada row/ID asli, bukan membuat akun, mengganti identitas/password atau menulis ulang riwayat. Demo utama/Admin tetap dilindungi.
 
 ### Mencoba login dua role
 
@@ -792,7 +839,7 @@ KasOrg/
 
 ### Peta file inti — gunakan sebagai petunjuk membaca source
 
-**Legenda distribusi:** tautan file/folder memakai path yang committed pada checkpoint **0da7941**, bukan sekadar ada di index. Versi GitHub belum tentu sama dengan revisi lokal. API/Postman dan paket Feature/Support/Browser **sudah ikut clone**. Runner Frontend/Manual, test SQL historis, arsip pindahan dan dokumen tahap tanpa tautan masih lokal/staged. Path kode dalam backtick tidak selalu berarti lokal; gunakan [tabel distribusi](#distribusi-checkpoint) untuk status yang eksplisit.
+**Legenda distribusi:** source finalisasi berikut ikut branch ini: `app/Services/PeriodeBulananService.php`, `app/Support/PasswordSession.php`, `app/Http/Requests/Anggota/RestoreAnggotaRequest.php`, `lang/id.json`, `lang/id/validation.php`, `public/css/kasorg-validation.css`, `public/js/kasorg-validation.js`, `resources/views/components/field-error.blade.php`, `resources/views/components/form-validation.blade.php`, `resources/views/errors/419.blade.php` dan `resources/views/validation/upload-too-large.blade.php`. Dua test tambahan: `tests/Feature/ApiSessionRegressionTest.php` dan `tests/Feature/FormValidationTest.php`. SQL historis, runner Manual dan workspace privat tidak diperlukan untuk boot.
 
 Tidak perlu menghafal semua file. Mulai dari URL yang dibuka, cari route-nya, ikuti Request/Policy, Controller, Model/Service, lalu Blade. Method adalah pekerjaan di dalam class; tabel ini menunjukkan nama **yang ada di source**, bukan fungsi baru yang harus dibuat.
 
@@ -824,7 +871,7 @@ Path pada kolom pertama relatif terhadap **app/Http/Requests/**.
 | [Anggota/IndexAnggotaRequest.php](app/Http/Requests/Anggota/IndexAnggotaRequest.php)               | Menolak filter/status/jumlah halaman daftar yang tidak sah.                         | authorize, rules, messages; q/status/per_page/page.                                                                           | UserPolicy::viewAny dan AnggotaController::index.                   |
 | [Anggota/SaveAnggotaRequest.php](app/Http/Requests/Anggota/SaveAnggotaRequest.php)                 | Aturan identitas bersama tambah/edit serta mengingat modal saat validasi gagal.     | identityRules, authorize, prepareForValidation, rememberFormContext, failedValidation; NIM/email unique, role input dilarang. | Store/UpdateAnggotaRequest, DemoAccountProtection dan UserPolicy.   |
 | [Anggota/StoreAnggotaRequest.php](app/Http/Requests/Anggota/StoreAnggotaRequest.php)               | Memastikan akun baru mempunyai kata sandi awal kuat dan konfirmasi.                 | rules; minimal 12, mixed case, angka/simbol, confirmed, maksimum 72 byte.                                                     | SaveAnggotaRequest, AnggotaController::store, cast hashed User.     |
-| [Anggota/UpdateAnggotaRequest.php](app/Http/Requests/Anggota/UpdateAnggotaRequest.php)             | Mengizinkan edit identitas/status tanpa mengganti password atau role.               | rules; password/password_confirmation prohibited.                                                                             | SaveAnggotaRequest, AnggotaController::update.                      |
+| [Anggota/UpdateAnggotaRequest.php](app/Http/Requests/Anggota/UpdateAnggotaRequest.php) | Edit identitas/status dan reset password opsional oleh Admin. | Pasangan kosong tidak mereset; reset wajib kuat/cocok; role tetap dilarang. | SaveAnggotaRequest, AnggotaController::update dan PasswordSession. |
 | [Anggota/UpdateStatusAnggotaRequest.php](app/Http/Requests/Anggota/UpdateStatusAnggotaRequest.php) | Membatasi perubahan status hanya aktif/nonaktif pada objek yang diizinkan.          | authorize, rules, messages.                                                                                                   | UserPolicy::updateStatus, AnggotaController::updateStatus.          |
 | [Keuangan/KeuanganRequest.php](app/Http/Requests/Keuangan/KeuanganRequest.php)                     | Menyediakan pesan dan nama field berbahasa Indonesia yang dipakai ulang.            | messages, attributes; base class abstrak.                                                                                     | Request keuangan dan API turunannya.                                |
 | [Keuangan/IndexKeuanganRequest.php](app/Http/Requests/Keuangan/IndexKeuanganRequest.php)           | Memvalidasi pencarian/status daftar tagihan atau verifikasi.                        | authorize, rules, getRedirectUrl; status mengikuti halaman.                                                                   | IuranController::index, PembayaranController::index.                |
@@ -927,7 +974,7 @@ Path pada kolom pertama relatif terhadap **database/seeders/**.
 | [UserSeeder.php](database/seeders/UserSeeder.php)                           | Membuat dua akun demo lokal dengan password privat tanpa overwrite akun existing. | run; guard local/testing, validasi dua password berbeda, pemeriksaan konflik identitas. | config/demo.php, User hashed cast, Role.                     |
 | [KategoriTransaksiSeeder.php](database/seeders/KategoriTransaksiSeeder.php) | Membuat tiga kategori minimum termasuk pemasukan sistem iuran.                    | run, firstOrCreate nama+jenis.                                                          | KategoriTransaksi dan verifikasi pembayaran.                 |
 | [JenisIuranSeeder.php](database/seeders/JenisIuranSeeder.php)               | Menyiapkan Iuran Bulanan, bukan tagihan atau pemasukan.                           | run, firstOrCreate; nominal standar 75000.00.                                           | JenisIuran.                                                  |
-| [PeriodeSeeder.php](database/seeders/PeriodeSeeder.php)                     | Membuat satu periode terbuka bila belum ada, tanpa saldo palsu.                   | run; bulan berjalan, saldo_awal 0, konflik periode ditolak.                             | Periode dan filter keuangan.                                 |
+| [PeriodeSeeder.php](database/seeders/PeriodeSeeder.php) | Menyiapkan periode bulan berjalan dengan saldo awal nol. | PeriodeBulananService yang sama dengan Dashboard, firstOrCreate/constraint unik; tidak membuka ulang periode ditutup. | Periode dan filter keuangan; Service ikut branch ini. |
 
 | NAMA FILE                                                                | FUNGSI                                                          | METHOD/ISI PENTING                                                                         | BERHUBUNGAN DENGAN FILE APA                                      |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
@@ -991,7 +1038,7 @@ Path pada kolom pertama relatif terhadap **resources/views/**.
 | [errors/404.blade.php](resources/views/errors/404.blade.php)                                                       | Pesan URL/objek tidak ditemukan, status tetap 404.                         | Brand KasOrg dan tautan aman.                                                 | Exception renderer dan layout guest.                                      |
 | [errors/500.blade.php](resources/views/errors/500.blade.php)                                                       | Pesan gangguan tanpa SQL/stack trace/path rahasia.                         | Halaman umum saat debug nonaktif, status tetap 500.                           | Exception renderer, layout guest, APP_DEBUG.                              |
 
-Varian [sidebar legacy](resources/views/components/legacy/sidebar.blade.php) dan [topbar legacy](resources/views/components/legacy/topbar.blade.php) dipertahankan untuk halaman tambahan. File `dashboard-preview.blade.php` dan `*/preview.blade.php` adalah fixture tampilan untuk `ui-preview.*`, bukan query data asli. [welcome](resources/views/welcome.blade.php) adalah scaffold yang bukan route root sekarang; `resources/views/keuangan/saldo-note.blade.php` masih ada tetapi panel tambahannya tidak lagi dipanggil halaman yang direstorasi. Daftar ini **bukan instruksi menghapus file**.
+Varian [sidebar legacy](resources/views/components/legacy/sidebar.blade.php) dan [topbar legacy](resources/views/components/legacy/topbar.blade.php) tetap diperlukan. `dashboard-preview.blade.php` dan `*/preview.blade.php` adalah fixture `ui-preview.*`, bukan query data asli. [welcome](resources/views/welcome.blade.php) bukan route root; `resources/views/keuangan/saldo-note.blade.php` tidak lagi dipanggil halaman operasional yang dipulihkan. Tidak ada file dihapus.
 
 ### 8.10. CSS/JS — aset dan interaksi
 
@@ -1042,7 +1089,7 @@ Path lengkap relatif terhadap root repository. Feature Test, Support dan Browser
 
 | NAMA FILE                                                                            | FUNGSI                                                                         | METHOD/ISI PENTING                                                       | BERHUBUNGAN DENGAN FILE APA                                             |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| [tests/Feature/AuthenticationTest.php](tests/Feature/AuthenticationTest.php) | Memeriksa login dua role, password salah, nonaktif, session, CSRF dan 403. | SQLite RAM; Chrome opsional; dua ekspektasi banner Admin belum sesuai revisi layout lokal. | Auth Controller/Request/middleware, FinanceSchema. |
+| [tests/Feature/AuthenticationTest.php](tests/Feature/AuthenticationTest.php) | Login dua role, password salah, nonaktif/arsip, sesi, CSRF dan 403. | Assertion Bootstrap/banner telah diselaraskan; revokasi sesi/419 ditambahkan tanpa melemahkan keamanan. | Auth Controller/Request/middleware, FinanceSchema dan PasswordSession. |
 | [tests/Feature/AnggotaCrudTest.php](tests/Feature/AnggotaCrudTest.php) | Memeriksa penyimpanan/edit/status/arsip, filter, unique dan perlindungan demo. | Kasus valid/invalid dan akses; bukan transaksi data operasional. | AnggotaController, Request/Policy, User dan Blade. |
 | [tests/Feature/JenisIuranCrudTest.php](tests/Feature/JenisIuranCrudTest.php) | Memeriksa master, redirect/hapus dan integrasi tagihan individual. | Snapshot nominal/count/anggota target, konflik dan periode. | Controller/Service jenis dan IuranService. |
 | [tests/Feature/PembayaranFlowTest.php](tests/Feature/PembayaranFlowTest.php) | Memeriksa pengajuan, upload/retry dan satu pemasukan approval. | SQLite default; empat mode MariaDB ditolak oleh bootstrap TestCase pada jalur PHPUnit yang didukung. | IuranService, PembayaranController, storage fake. |
@@ -1118,15 +1165,15 @@ Laravel memanggil authorize()/rules pada Form Request sebelum aksi Controller; P
 | MariaDB kasorg_dev                           | Database website pada komputer integrasi; laptop anggota memakai database lokalnya sendiri. Koneksi dipilih melalui config/database.php dan environment, bukan file SQL. |
 | [database/migrations/](database/migrations/) | **Satu sumber struktur resmi instalasi Laravel**: kolom, PK, FK dan constraint. Bukan perintah rutin setiap menyalakan server.                                           |
 | [database/seeders/](database/seeders/)       | Sumber data awal; bukan salinan seluruh data integrator atau alat reset akun existing.                                                                                   |
-| [app/Models/](app/Models/)                   | Penghubung Eloquent ke tabel, cast dan relasi; tidak membangun database otomatis saat login.                                                                             |
-| `docs/database/historis/sakuorg.sql`         | Rancangan awal Kent, ada sebagai arsip di working tree; pemindahannya belum committed. Pada checkpoint Git masih tercatat sebagai `database/sakuorg.sql`.                |
+| [app/Models/](app/Models/)                   | Penghubung Eloquent ke tabel, cast dan relasi; Dashboard menyiapkan row periode, bukan membangun skema database.                                                                             |
+| SQL awal Kent (`database/sakuorg.sql` pada histori lama) | Dikeluarkan dari snapshot publikasi demi privasi; salinan privat dan atribusi Kent dipertahankan. Tidak diperlukan saat clone atau instalasi. |
 | `docs/database/historis/kasorg.sql`          | Adaptasi Laravel **masih ada secara lokal**, belum termasuk checkpoint clone. Bukan file asli Kent atau bukti persetujuan Kent atas seluruh adaptasi.                    |
 
 **Kedua SQL bukan database aktif, bukan sumber koneksi runtime, dan bukan installer resmi. Jangan diimpor ke database Laravel yang aktif.** Arsip mengandung DDL destruktif; komentar import lama di dalamnya tidak mengganti keputusan instalasi melalui migration.
 
-**Peringatan privasi arsip Kent:** audit sebelumnya menemukan data pengguna dan hash password pada SQL historis yang sudah memiliki versi di GitHub. Arsip tersebut berpotensi mengekspos data pribadi; jangan menganggap hash aman untuk dipublikasikan. Penanganannya memerlukan koordinasi pemilik data dan persetujuan kelompok secara terpisah, tanpa menghapus atribusi Kent. Pembaruan README ini **tidak membaca ulang, menampilkan data/hash, memindahkan, menghapus atau memublikasikan ulang SQL**. Jangan menyertakannya dalam paket instalasi/Postman atau mengimpor arsip untuk menyalin akun/data integrator.
+**Peringatan privasi arsip Kent:** SQL historis sebelumnya mengandung data pengguna dan hash password. File `database/sakuorg.sql` dihapus hanya dari tree branch ini melalui commit biasa sesuai persetujuan; tidak ada perubahan histori Git atau force push. Penghapusan ini tidak menghapus objek dari histori lama, branch/tag lain, fork atau cache. Penanganan paparan sebelumnya tetap perlu koordinasi Kent/pemilik data dan kelompok. Jangan memublikasikan ulang salinan privat atau nilainya; atribusi rancangan awal Kent tetap berlaku.
 
-`tests/Unit/SkemaDatabaseKentTest.php` masih lokal/staged, belum committed; membaca SQL adaptasi sebagai teks untuk pengujian statis dan memeriksa keberadaan arsip Kent, bukan import/eksekusi SQL. Test ini tidak masuk paket 15 file atau run 217 tes yang dicatat. Rencana lama menghapus SQL adaptasi/melepas dependensi test **belum dilakukan**; backup eksternal belum dikonfirmasi. Isi arsip tidak dibaca untuk tugas README.
+`tests/Unit/SkemaDatabaseKentTest.php` merupakan test arsip lokal yang bergantung pada dua SQL historis, bukan dependensi aplikasi atau suite yang didistribusikan. Test tersebut tidak ikut regresi terbaru 283 tes. Instalasi resmi hanya menggunakan migration dan seeder; jangan mengimpor arsip sebagai pengganti migration.
 
 ### Tabel aplikasi dan primary key
 
@@ -1201,6 +1248,8 @@ Base URL contoh: `http://127.0.0.1:8000`. Prefix `/api` berasal dari registrasi 
 | GET `/api/transparansi/ringkasan` | periode_id kosong/default, ID periode tersedia, atau semua | Periode, saldo awal/masuk/keluar/akhir, jumlah transaksi, grafik bulanan dan alokasi. |
 
 Keduanya memakai **session/cookie Laravel** dengan web, auth:web, active dan role:admin,anggota. Bukan endpoint publik, bukan Sanctum/bearer token. Login/logout tetap di `/login` dan `/logout` dengan CSRF; GET API membaca cookie sesi login. Tidak ada endpoint untuk melewati Policy bukti transfer atau mengubah keuangan.
+
+Pada pergantian bulan, buka Dashboard dahulu agar periode baru disiapkan, atau isi ID periode yang sama secara eksplisit pada request 07/08. API GET tetap read-only dan tidak membuat periode; jangan membandingkan default dua halaman sebelum/sesudah periode baru dibuat seolah-olah memilih rentang yang sama.
 
 Envelope JSON konsisten: success, message, data, errors. **200** berhasil; **401** tanpa sesi; **403** role/status tidak berhak; **422** parameter tidak valid; **404** endpoint tidak ada; **405** metode salah; **500** error server disanitasi. Login/logout form sukses menghasilkan **302**, bukan 200. Error CSRF form dapat menghasilkan **419**.
 
@@ -1319,7 +1368,33 @@ Target collection tersinkron: **13 request / 51 assertions / 0 gagal**. [README 
 
 <a id="hasil-uji"></a>
 
-### 11.1. Hasil pengujian terisolasi — dua tahap berbeda
+### 11.1. Hasil pengujian — pisahkan snapshot historis dan terbaru
+
+<a id="hasil-terbaru"></a>
+
+#### Terbaru — 10 Desember 2026, source lokal sebelum publikasi
+
+| Skenario / lingkungan | Hasil aktual | Bukti dan batas |
+| --- | --- | --- |
+| Regresi PHPUnit, SQLite `:memory:`, Chrome tersedia | **283 passed, 0 failed, 0 skipped; 3.794 assertions** | `archive-restore-sqlite.xml`; Feature + Unit Example/Demo, tidak mencakup delapan test SQL historis. |
+| Verifikasi paket publikasi — 11 Desember, SQLite `:memory:` | **269 passed, 0 failed, 0 skipped; 3.427 assertions** | Regresi dijalankan pada source paket finalisasi; tes Chrome tidak dipilih untuk run terfokus ini, bukan dianggap passed/skipped. Dependency sesuai lockfile dan build tervalidasi digunakan ulang; bukan bukti instalasi baru pada laptop anggota. |
+| Instalasi database paket tanpa SQL historis — 11 Desember | **11 migration dan seeder berhasil** | SQLite RAM baru; dua demo aktif, satu periode Rp0, tanpa tagihan/pembayaran/transaksi palsu. Tidak menguji instalasi MariaDB baru. |
+| Pengaman database pra-koneksi | **27 probe lulus**, tanpa boot aplikasi/PDO | `monthly-sqlite-safety.json`; empat mode MariaDB lama ditolak, pengaman tidak dilonggarkan. |
+| Periode/reset/sesi, HTTP Apache + MariaDB QA | **58 pemeriksaan/48 request lulus** | `monthly-password-http.json`; rollover empat proses menghasilkan satu periode Rp0, tanggal lama tetap, sesi lama dicabut. |
+| Modal reset, Chrome desktop/mobile + MariaDB QA | **43 pemeriksaan lulus** | `monthly-password-browser.json`; validasi, keyboard/toggle, login password baru. |
+| Upload, HTTP Apache/MariaDB QA | **15 pemeriksaan/13 request lulus** | `monthly-upload-regression.json`; tepat 5.242.880 byte diterima, oversize/format invalid tidak disimpan. |
+| Arsip/pemulihan, HTTP MariaDB QA | **54 pemeriksaan/51 request lulus** | `archive-restore-http.json`; ID/NIM/email/hash/tagihan/pembayaran/transaksi tetap sama; nonaktif/aktif, 403/CSRF dan sesi diuji. |
+| Arsip/pemulihan, Chrome 1366×900 dan 390×900 | **28 pemeriksaan lulus** | `archive-restore-browser.json`; filter, konfirmasi batal/setuju, dua status restore, login/403. Riwayat diperiksa ulang setelah browser. |
+| Postman CLI 1.76.0, HTTP Apache/MariaDB QA | **13 request/51 assertions lulus** | Laporan tersensor; bukan Postman GUI laptop anggota. |
+| Instalasi kosong terbaru, SQLite RAM | **11 migration + seeder berhasil**, dua demo, satu periode Rp0 | `finalization-fresh-sqlite.json`; tidak membuat tagihan/pembayaran/kas palsu. Instalasi MariaDB kosong terbaru belum diulang. |
+| Database operasional kasorg_dev | **Audit read-only**, 11 migration/tidak tertunda, 16 tabel, 14 kolom FK, periode berjalan dan dua demo aktif | Bukan uji tulis/login pada data operasional; tidak menjalankan migration/seeder di database ini. |
+| Error server final, Apache HTTP/MariaDB QA | **21 pemeriksaan/25 request lulus** | `finalization-errors.json`; 401/403/404/413/419/422/429/500, tampilan/JSON aman dan logging. Fault hanya di QA. |
+
+**Error server final:** exception backend tidak tertangani dipicu hanya melalui fault middleware di salinan QA. Dengan `APP_DEBUG=false`, web tetap HTTP **500** dengan halaman KasOrg, API mengembalikan **JSON 500 tersanitasi**, dan exception dilaporkan ke log privat. Status 401/403/404/413/419/422/429/500 diperiksa melalui HTTP; rincian aktual pada `finalization-errors.json`. Tidak ada route simulasi permanen pada source aplikasi. Batas login asli memakai **422** dengan pesan pembatasan; 429 API diuji melalui fault QA, bukan diklaim sebagai status login asli.
+
+Apache QA memakai loopback 8082, PHP 8.2.4 dan MariaDB 10.4.28 dengan akun terbatas; **bukan seluruh suite PHPUnit di MariaDB**. Main DB hanya dibaca. Artefak di atas berada di folder QA di luar repository, **tidak otomatis ikut clone**. Bagikan hanya ringkasan/screenshot tersensor, bukan `qa/private`, database, cookie atau log mentah. Angka antar-run tidak dijumlahkan.
+
+Install/build lama tidak diulang mahal pada finalisasi: lockfile/entry Vite tidak berubah; empat output manifest diperiksa. Bukti Composer/npm/build terdahulu tetap historis. Fresh clone terbaru laptop anggota, GUI Postman, seluruh race approval, audit kerentanan dependency dan production belum dinyatakan lulus.
 
 #### A. Paket portal — 9 November 2026
 
@@ -1357,7 +1432,7 @@ Salinan pengujian berisi **checkpoint dasar 2e001ba + 10 path API/Postman lokal*
 
 Percobaan CLI pertama gagal karena direktori kerja server pengujian salah; konfigurasi proses server diperbaiki, lalu run lengkap lulus tanpa mengubah source API atau menghapus assertion. Detail dan pemisahan bukti historis integrator ada di [postman/README.md](postman/README.md).
 
-**Belum terbukti:** fresh clone nyata di laptop anggota, migration/seeder dan perilaku MySQL/MariaDB pada laptop itu, Postman GUI laptop anggota, seluruh alur keuangan/PDF, seluruh regresi aplikasi, serta kesiapan production. SQLite tidak membuktikan ENUM/DECIMAL/locking MySQL. Pengujian portal, API dan fixture lama tidak dijumlahkan sebagai satu run penuh. Tugas pembaruan README ini **tidak menjalankan ulang** build, migration, seeder, browser, HTTP, Postman atau tes aplikasi.
+**Batas historis A–B:** hasil 9 November hanya untuk snapshot tersebut. Regresi SQLite dan skenario MariaDB QA terbaru dicatat terpisah berikut. Fresh clone laptop anggota, GUI Postman dan seluruh alur/locking keuangan server lain belum diverifikasi.
 
 <a id="uji-crud"></a>
 
@@ -1377,16 +1452,19 @@ Tabel ini adalah **rencana penerimaan di MySQL, belum klaim semua langkah telah 
 | 4. Create             | Klik Tambah anggota; isi data uji di atas, status aktif, password kuat dan konfirmasi sama; Simpan.                                                               | Modal tertutup setelah berhasil, notifikasi sukses, row baru tampil sesuai filter/page.                           | Form identitas tanpa password terlihat dan hasil sukses.                                                 | Catat error Indonesia; jika tidak tampak, hilangkan filter atau cari NIM sebelum mengulang submit.                                                            |
 | 5. Persistensi        | Refresh, lalu cari NIM/email yang baru dibuat.                                                                                                                    | Data tetap ada setelah request baru, bukan hanya row HTML sementara.                                              | Hasil sesudah refresh.                                                                                   | Laporkan URL/filter dan pesan; jangan mengubah tabel lewat SQL untuk memaksa data ada.                                                                        |
 | 6. Search/filter/page | Cari nama/NIM/email satu per satu; kosongkan q; pilih status dan jumlah per halaman, klik Filter. Jika ada >5 anggota uji, coba halaman berikutnya.               | Hasil sesuai query/status; pagination tidak menghilangkan filter.                                                 | Pencarian spesifik dan, jika tersedia, page 2.                                                           | Laporkan query/status/per_page dan hasil; jangan membuat banyak akun sah hanya untuk tes.                                                                     |
-| 7. Update             | Klik ikon pensil row uji; ubah nama menjadi Anggota Uji UTS Edit dan email menjadi uts.anggota01.edit@example.test; Simpan.                                       | Tetap pada Data Anggota, sukses, identitas baru tampil; ID/NIM/role/password tidak ikut berubah.                  | Modal edit dan row terbaru tanpa rahasia.                                                                | Periksa error unique; edit profil bukan reset password.                                                                                                       |
+| 7. Update | Edit nama/email fixture; kosongkan kedua password bila tidak mereset. | Identitas tersimpan; ID/NIM/role/hash tetap jika password kosong. | Modal/hasil tanpa rahasia. | Reset hanya bila pasangan password baru diisi sesuai aturan. |
 | 8. Persistensi update | Refresh; cari nama/email baru, lalu cari nama/email lama.                                                                                                         | Nilai baru tersimpan; nilai lama tidak lagi menjadi hasil untuk row tersebut.                                     | Hasil pencarian email baru.                                                                              | Catat nilai sebelum/sesudah; jangan hanya menyimpulkan dari tampilan sebelum refresh.                                                                         |
 | 9. Nonaktifkan        | Pada row uji, klik aksi Nonaktifkan.                                                                                                                              | Badge menjadi Nonaktif dan filter nonaktif menemukan row; row belum diarsipkan.                                   | Badge/status nonaktif.                                                                                   | Catat aksi/status/response. Jika mencoba login akun uji itu, harus ditolak; hasil login ini perlu dicatat terpisah.                                           |
 | 10. Aktifkan kembali  | Klik Aktifkan pada row uji.                                                                                                                                       | Badge Aktif dan row masuk filter aktif.                                                                           | Badge setelah aktivasi.                                                                                  | Pastikan yang diklik row uji, bukan demo; laporkan jika status tidak bertahan saat refresh.                                                                   |
-| 11. Delete/arsip      | Klik ikon tempat sampah row uji dan setujui konfirmasi.                                                                                                           | Sukses pengarsipan; backend menjalankan soft delete, status nonaktif dan deleted_at terisi.                       | Pesan arsip dan daftar setelah submit; bukti kolom terbatas melalui query baca di bawah bila diperlukan. | Jangan hard delete/SQL UPDATE. Bila gagal, laporkan pesan dan ID row uji secara privat.                                                                       |
-| 12. Tidak tampil lagi | Refresh dan cari NIM/email row yang diarsipkan; coba semua status maupun nonaktif.                                                                                | Row arsip tidak tampil pada daftar biasa, tetapi record/FK tetap ada di DB. Filter nonaktif bukan daftar arsip.   | Hasil pencarian kosong; jangan tampilkan kolom password database.                                        | Laporkan jika row hilang permanen atau tetap tampak; jangan membuat fitur restore sendiri.                                                                    |
+| 11. Arsipkan Anggota | Klik ikon Arsipkan Anggota dan setujui konfirmasi pada row uji. | Soft delete, status nonaktif dan deleted_at terisi; row/riwayat tidak dihapus permanen. | Pesan arsip. | Jangan hard delete atau mematikan FK. |
+| 12. Filter arsip | Cari fixture di daftar biasa/nonaktif, lalu pilih Diarsipkan dan Filter. | Row hanya tampil di filter Diarsipkan; jumlah arsip terpisah, Pulihkan Akun tersedia bagi Admin. | Filter/row arsip tanpa rahasia. | Nonaktif bukan arsip; NIM/email arsip tetap reserved. |
 | 13. Unique            | Buka Tambah; gunakan NIM yang sama dengan row uji (termasuk yang sudah diarsipkan) dan email baru, lalu ulangi dengan email lama dan NIM baru yang belum dipakai. | Ditolak dengan pesan NIM/email unik; tidak membuat duplikat.                                                      | Error per field, tanpa password.                                                                         | Catat field dan apakah jumlah data berubah. Jangan memakai identitas demo sebagai satu-satunya bukti unique karena demo juga dilindungi Policy/aturan khusus. |
 | 14. Validasi password | Dengan identitas baru yang valid, coba password lemah; lalu password kuat dengan konfirmasi berbeda. Coba juga nama kosong, NIM nonangka dan format email salah.  | Penyimpanan ditolak, error berbahasa Indonesia; modal/form sesuai terbuka lagi dan input identitas dipertahankan. | Error validasi dengan input password tetap tersamarkan.                                                  | Catat field/pesan dan status; validasi HTML saja belum membuktikan validasi server.                                                                           |
 | 15. Role/403          | Keluar Admin, login anggota@kasorg.test; buka /admin/anggota dan /admin/dashboard dari address bar.                                                               | Anggota ke Dashboard Anggota; akses Admin menghasilkan HTTP 403 dengan halaman kustom, tanpa data anggota Admin.  | Halaman 403 dan status Network, tanpa cookie/token.                                                      | Laporkan jika 200/data terbuka; jangan menonaktifkan middleware untuk melanjutkan demo.                                                                       |
 | 16. Logout            | Klik Keluar; buka ulang halaman anggota/Admin terlindungi.                                                                                                        | Kembali /login dan request baru diarahkan ke login. Reload setelah Back tidak boleh mengizinkan operasi lama.     | Login setelah logout atau redirect Network.                                                              | Catat host/session; jangan menganggap cache tampilan browser sebagai bukti sesi masih dapat mengubah data.                                                    |
+| 17. Pulihkan nonaktif | Admin memilih arsip, status Nonaktif, centang konfirmasi, Pulihkan Akun. | Row/ID/identitas/riwayat sama, login ditolak sampai diaktifkan Admin. | Status/pesan sukses. | Konfirmasi kosong/status tidak sah ditolak. |
+| 18. Pulihkan aktif | Arsipkan kembali fixture, pulihkan dengan status Aktif. | Login baru berhasil; sesi sebelum arsip tetap ditolak dan Anggota tetap 403 ke Admin. | Hasil pemulihan/403. | Jangan memakai akun demo utama atau data sah. |
+| 19. Reset password | Admin mengisi pasangan password kuat baru minimal 12 karakter pada Edit fixture aktif. | Hash berubah, password/sesi lama ditolak, pengguna lain tidak terganggu. | Validasi/pesan sukses tanpa password. | Pasangan kosong tidak mereset; reset mandiri via email belum tersedia. |
 
 **Bukti soft delete, opsional dan read-only:** pada phpMyAdmin pilih **database uji sendiri**, bukan kasorg_dev, lalu jalankan hanya SELECT berikut. Jangan menampilkan kolom password/hash atau menjalankan DELETE/UPDATE manual.
 
@@ -1448,7 +1526,7 @@ Pada checkpoint **0da7941**, filter API seharusnya menunjukkan `GET|HEAD api/kat
 
 [phpunit.xml](phpunit.xml) dan [TestCase](tests/TestCase.php) pada 0da7941 memaksa testing/SQLite :memory:, DB_URL kosong, session/cache array dan queue sync. Pengaman menolak config cache, override dan koneksi tidak aman sebelum dibuka; bootstrap Dotenv dilewati dan runtime/storage terpisah. Feature Test, FinanceSchema dan helper Browser **sudah ikut clone**. [DemoAccountConfigurationTest](tests/Unit/DemoAccountConfigurationTest.php) sudah tersedia sebelumnya; runner Frontend/Manual dan test SQL historis tetap lokal/staged.
 
-**Koreksi informasi lama:** [ExampleTest](tests/Feature/ExampleTest.php) sekarang memeriksa redirect root ke dashboard, bukan HTTP 200. Assertion frontend paket 0da7941 telah diselaraskan dengan Bootstrap. Namun revisi banner Admin lokal sesudah paket itu bertentangan dengan dua assertion AuthenticationTest, sesuai output sesi 11 November. Jangan menghapus assertion keamanan atau menyatakan seluruh suite hijau. README tidak memperbaiki/menjalankan test.
+**Koreksi informasi lama:** ExampleTest memeriksa redirect root, bukan HTTP 200; assertion Bootstrap/banner sudah diselaraskan. Dua gagal 11 November adalah riwayat yang telah diselesaikan. Regresi terbaru 283/3.794 mencakup revisi fitur dan pengaman SQLite, bukan test SQL historis.
 
 **Keamanan runner:** cabang lama KASORG_SUMMARY_MARIADB, KASORG_API_MARIADB, KASORG_FINANCE_MARIADB dan KASORG_MANUAL_MARIADB masih ada di source, tetapi nilai 1 ditolak bootstrap TestCase pada jalur PHPUnit yang didukung. Jangan menonaktifkan pengaman. Runner lokal tests/Manual/payment-concurrency.php dan tests/Manual/postman-api-smoke.php bukan jalur aman PHPUnit atau langkah instalasi. Rollback bukan jaminan tidak menyentuh database; uji MySQL terpisah memerlukan review sendiri.
 
@@ -1464,7 +1542,7 @@ if (Get-ChildItem Env: | Where-Object { $_.Name -match '^KASORG_.*_MARIADB$' -an
 php vendor/phpunit/phpunit/phpunit --configuration phpunit.xml --do-not-cache-result tests/Feature tests/Unit/ExampleTest.php tests/Unit/DemoAccountConfigurationTest.php
 ```
 
-Contoh memakai path eksplisit agar test SQL historis lokal tidak ikut. Scope-nya berbeda dari run 217 tes karena juga mencakup tujuh unit test konfigurasi demo; baca hasil aktual, jangan diekstrapolasi. Browser opsional membutuhkan KASORG_BROWSER_EXECUTABLE; skipped bukan passed. Jalankan PHPUnit langsung pada terminal terpisah dengan izin testing; composer test lebih dahulu menjalankan config:clear sehingga bukan jalur audit tanpa perubahan cache. Jangan aktifkan mode MariaDB/Manual atau melewati pengaman. Source/lint, build, fixture, SQLite dan MySQL adalah jenis bukti berbeda; demo main/tag memerlukan pengujian sendiri.
+Contoh memakai path eksplisit agar delapan test SQL historis tidak ikut. Cakupan terbaru menghasilkan 283 lulus/3.794 assertions. Chrome opsional memerlukan KASORG_BROWSER_EXECUTABLE yang benar; skipped bukan passed. Gunakan PHPUnit langsung pada salinan terisolasi setelah review, bukan composer test yang mengubah cache. Jangan aktifkan mode MariaDB/Manual atau melewati pengaman.
 
 Fixture frontend historis menggunakan viewport 1440×900, 1366×768 dan 390×844; rincian hitungan ada pada catatan migrasi/runner lokal. Angka agregat audit lama belum direkonsiliasi ke satu log snapshot terbaru, sehingga tidak digunakan sebagai total regresi pada tabel UTS. Jangan membuang pre-bootstrap-views.json sebagai output sementara; runner/baseline visual masih lokal/staged, berbeda dari helper Browser yang sudah committed. Fixture bukan bukti login/database atau kesamaan pixel seluruh aplikasi.
 
@@ -1503,7 +1581,7 @@ Saat presentasi, tunjukkan satu contoh data uji yang disetujui dan jelaskan jalu
 
 ### Alur demo inti
 
-**Rencana demo checkpoint saat ini: Login Admin → Dashboard → CRUD Anggota → validasi salah → logout → login Anggota/403 → Postman 01–13 dengan sesi Admin tersendiri → logout.** Source web/API/Postman/test tersedia pada 0da7941; demo pada laptop anggota tetap harus diuji dahulu dengan database MySQL sendiri, bukan dianggap lulus dari bukti SQLite.
+**Rencana demo: Login Admin → Dashboard → CRUD Anggota → validasi → arsip/pulihkan dan reset fixture bila waktu cukup → logout → login Anggota/403 → Postman 01–13 → logout.** Source web/API/test dan finalisasi tersedia pada branch ini. Uji laptop demo memakai MySQL sendiri tetap diperlukan, bukan dianggap lulus dari bukti SQLite/MariaDB QA integrator.
 
 1. Konfirmasi source terintegrasi, server/database/aset siap, serta akun demo privat benar.
 2. Login Admin; tunjukkan Dashboard dan periode/saldo nyata, termasuk nol bila belum ada transaksi sah.
@@ -1519,6 +1597,8 @@ Penyerahan tetap memerlukan alur inti teruji di main/tag **mvp-rc**, bukti commi
 <a id="troubleshooting"></a>
 
 ## 12. Troubleshooting
+
+**Sesi/419 setelah pembaruan:** login ulang satu kali untuk sesi sebelum penanda keamanan. Gunakan host/protokol tetap, cookie aplikasi unik dan form CSRF baru setelah login/logout. Cookie lama, salah port/server atau viewport berbeda bukan bukti source tertimpa. Reset/arsip mencabut sesi akun terkait. Demo error harus memakai APP_DEBUG=false, log tetap privat; jangan mengganti APP_KEY atau menghapus seluruh session untuk diagnosis.
 
 Baca error pertama, catat revisi dan langkah penyebab, lalu diagnosis pada laptop/database sendiri. **Reset database bukan solusi umum.** Jangan membagikan log mentah, password, APP_KEY, hash, cookie/token atau bukti pembayaran.
 
@@ -1561,7 +1641,7 @@ Jika harus membaca log atau konfigurasi privat, lakukan bersama pemilik mesin da
 
 ## 13. Status GitHub dan kerja kelompok
 
-Repository: [Jopannnnnn/KasOrg](https://github.com/Jopannnnnn/KasOrg), branch **jovan/integrasi-laravel**. Pemeriksaan read-only 12 November 2026 menunjukkan HEAD XAMPP dan branch remote **c50a717e2c3360ab1ea2611132640f402aaaaedd**; commit tersebut memperbarui README saja di atas checkpoint source/test historis **0da7941**. Default main tetap **b0bdc5f5154158dfbb98a5de050dc9fee586b1fb**. [PR #11](https://github.com/Jopannnnnn/KasOrg/pull/11) masih terbuka/belum merged; audit menemukan tujuh commit eksklusif main dan satu commit eksklusif branch Jovan, dengan selisih bersih hanya README.md. Resolusi disiapkan pada clone sementara tanpa commit/push/merge PR dan tanpa mengubah index XAMPP. Tabel berikut adalah milestone integrasi, bukan total kontribusi kelompok:
+Repository: [Jopannnnnn/KasOrg](https://github.com/Jopannnnnn/KasOrg), branch pengembangan **jovan/integrasi-laravel**. Histori finalisasi melanjutkan remote 968a4c0, mempertahankan README UTS c50a717 serta penyelesaian PR #11 yang sudah merged pada 372c2f3. Paket ini tidak mengubah main atau memindahkan tag mvp-rc. Tabel berikut mencatat checkpoint historis, bukan total kontribusi:
 
 | Urutan | Commit                                                                                              | Isi checkpoint                                                                                                                                                                           |
 | ------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1585,13 +1665,15 @@ Repository: [Jopannnnnn/KasOrg](https://github.com/Jopannnnnn/KasOrg), branch **
 | 18     | [**ad03cc5**](https://github.com/Jopannnnnn/KasOrg/commit/ad03cc52e21ee8d2a0a7fa0f70071d36024b91fc) | Paket API/Postman tepat **10 path (9 A, 1 M)**: tujuh path implementasi/registrasi API dan tiga file Postman. Sudah dipush; bukti uji SQLite terisolasi, belum MySQL/GUI laptop anggota. |
 | 19 | [1fbe5cb](https://github.com/Jopannnnnn/KasOrg/commit/1fbe5cb83ee631c11d19756228abc509368abf2b) | Sinkronisasi README sesudah API/Postman; satu file dokumentasi. |
 | 20 | [0da7941](https://github.com/Jopannnnnn/KasOrg/commit/0da79415d21d1113ef5b201fed57f6abf88e915b) | Paket test/pengamanan/helper Browser: 15 path, 12 A dan 3 M. Tidak mengubah UI aplikasi. |
-| 21 | [c50a717](https://github.com/Jopannnnnn/KasOrg/commit/c50a717e2c3360ab1ea2611132640f402aaaaedd) | README untuk ringkasan proyek/laporan UTS: tabel A–H dan peta BAB I–VI. Sudah dipush; menjadi head PR #11 yang belum merged ke main. |
+| 21 | [c50a717](https://github.com/Jopannnnnn/KasOrg/commit/c50a717e2c3360ab1ea2611132640f402aaaaedd) | README laporan UTS, tabel A–H dan peta BAB I–VI. |
+| 22 | [968a4c0](https://github.com/Jopannnnnn/KasOrg/commit/968a4c050f54b3bb31ab86d987c8e44887f4af75) | Resolusi README PR #11; mempertahankan bagian unik main. |
+| 23 | [372c2f3](https://github.com/Jopannnnnn/KasOrg/commit/372c2f3e6ef48c1861e96f2557e2c14e0c8fc701) | PR #11 merged ke main; tag mvp-rc masih menunjuk commit ini saat audit. |
 
-**Riwayat main tetap dipertahankan:** tujuh commit eksklusifnya adalah `875a0cb`, `a7a1858`, `c2de8c2`, `1e37727`, `1e03ea4`, `fbcaf6a` dan `b0bdc5f`. Daftar ini mencakup enam merge commit dan satu commit dokumentasi, bukan tujuh implementasi fitur baru. Kontribusi atribusi anggota dari `fbcaf6a`/PR #10 dipertahankan dalam satu tabel Atribusi di awal README; tabel B/F melengkapi tanggung jawab dan bukti, bukan salinan tabel Atribusi. Kandidat resolusi tidak menulis ulang riwayat atau memindahkan branch main.
+**Histori main dipertahankan:** tujuh commit yang dulu eksklusif main ialah 875a0cb, a7a1858, c2de8c2, 1e37727, 1e03ea4, fbcaf6a dan b0bdc5f. Ini mencakup merge/dokumentasi, bukan tujuh fitur baru. Atribusi dari main tetap dipertahankan tanpa menggandakan tabel anggota.
 
 **Sejak 15e32bc, tetap tersedia pada 0da7941:** route portal asli, CRUD Anggota, Dashboard, layout/sidebar/topbar Bootstrap/legacy, halaman/partial keuangan, backend/domain/migration/seeder, Login/error, lockfile dan contoh konfigurasi MySQL. Named route sidebar yang dahulu tertunda sudah terdaftar. **Sejak ad03cc5:** API/Postman ikut clone. **Sejak 0da7941:** pengamanan PHPUnit, Feature/Support/Browser ikut clone. Informasi lama bahwa CRUD/layout/API/suite test belum committed tidak berlaku pada checkpoint sekarang.
 
-**Belum ikut checkpoint:** revisi banner Admin, runner Frontend/Manual, test SQL historis, workspace YAML, dokumen tahap dan pemindahan arsip SQL. Pada awal tugas ada **54 path staged (47 A, 6 M, 1 R)**; rename dihitung satu path. Staging tetap utuh dan bukan izin publikasi SQL/workspace. Main sudah memuat source integrasi/test; demo main/tag dan seluruh pengujian MySQL belum otomatis selesai.
+**Cakupan finalisasi:** validasi Indonesia dan unggahan 5 MB, reset kata sandi/keamanan sesi, arsip/pemulihan anggota, periode Jakarta bersaldo awal nol, regresi serta panduan instalasi. SQL sensitif dikeluarkan hanya dari tree publikasi. Arsip privat, dokumen kerja, workspace YAML, runner Manual, data, log dan bukti pembayaran tidak ditambahkan. Jumlah commit bukan ukuran tunggal kontribusi anggota.
 
 <a id="distribusi-checkpoint"></a>
 
@@ -1630,25 +1712,25 @@ Commit [ad03cc5](https://github.com/Jopannnnnn/KasOrg/commit/ad03cc52e21ee8d2a0a
 | A      | [postman/KasOrg-Local.example.postman_environment.json](postman/KasOrg-Local.example.postman_environment.json) | Template base_url/variabel dengan kredensial dan token kosong.           |
 | A      | [postman/README.md](postman/README.md)                                                                         | Setup lokal, impor JSON, Runner dan batas bukti pengujian.               |
 
-### Distribusi checkpoint terbaru dan yang masih lokal
+### Distribusi checkpoint terbaru dan artefak di luar paket
 
-| Kelompok | Kondisi GitHub c50a717 (source/test 0da7941) vs working tree/index integrator | Dampak bagi anggota |
+| Kelompok | Kondisi branch finalisasi | Dampak bagi anggota |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Web, login, dashboard dan CRUD Anggota | Source runtime sudah committed; audit dependensi tidak menemukan file P0 tertinggal.                               | **Layak dicoba melalui fresh clone dan pengujian MySQL**, bukan sudah dinyatakan lulus MySQL di laptop teman. Instalasi dependency, konfigurasi privat, migration/seeder database baru dan build tetap diperlukan. |
+| Web, login, dashboard dan CRUD Anggota | Portal dan dependensi asli tersedia, termasuk periode/reset/restore dan validasi Indonesia. | Clone branch ini lalu ikuti instalasi; jangan memakai placeholder atau mengimpor data integrator. |
 | API JSON                               | Ketujuh path implementasi/registrasi sudah committed pada ad03cc5.                                                 | Dua endpoint ikut clone; setelah instalasi sendiri siap, periksa route dan lakukan pengujian login/JSON. SQLite terisolasi lulus, tetapi MySQL laptop teman belum terbukti.                                        |
 | Postman utama                          | Collection JSON, environment contoh dan README sudah committed.                                                    | Impor langsung dari repository dan jalankan 01–13 sesuai panduan; isi kredensial privat sendiri. Tidak membutuhkan file YAML atau runner Manual.                                                                   |
 | Workspace YAML Postman                 | Masih lokal dan bukan bagian paket utama.                                                                          | Tidak otomatis ikut clone dan tidak diperlukan untuk mengimpor dua JSON. Jangan menyalin workspace privat tanpa review.                                                                                            |
-| Suite otomatis | Konfigurasi aman, Feature, Support dan Browser sudah committed pada 0da7941; Frontend/Manual dan test SQL historis masih lokal/staged. | Hasil bergantung snapshot, alat dan scope. Dua assertion banner lokal masih gagal; lihat [tabel D](#uts-pengujian). |
-| Dokumen dan arsip historis | Dokumen tahap, workspace YAML dan pemindahan SQL sudah staged tetapi belum committed; pedoman tracked juga mempunyai revisi lokal. | Index bukan checkpoint clone. Review privasi terpisah diperlukan; file ini bukan syarat boot. |
+| Suite otomatis | Paket dasar 15 file beserta revisi test dan dua Feature Test tambahan ikut branch ini. | Bukti 283/3.794 berasal dari snapshot SQLite QA; lihat hasil terbaru dan batas pengujiannya. |
+| Dokumen dan arsip historis | Referensi dosen dan dokumentasi tracked dipertahankan; dokumen kerja privat dan SQL historis tidak ditambahkan. | SQL lama dikeluarkan dari tree untuk privasi, tetapi histori lama masih memerlukan penanganan terpisah. Bukan syarat boot. |
 
-README portal 15e32bc, pembaruan 2e001ba dan sinkronisasi 1fbe5cb sudah ada dalam histori; ad03cc5 mengintegrasikan API/Postman, kemudian 0da7941 mendistribusikan test. **README laporan UTS sudah committed/dipush pada c50a717 dan diajukan melalui PR #11; bukan lagi README unstaged di XAMPP.** Yang belum committed/dipush adalah kandidat resolusi konflik pada clone sementara. PR #11 belum merged; atribusi dan perapian dokumentasi main tetap dipertahankan tanpa menggandakan tabel. Riwayat atau status ini tidak membuktikan pengujian ulang aplikasi, MySQL maupun demo main/tag.
+README portal 15e32bc, pembaruan 2e001ba/1fbe5cb, API ad03cc5 dan suite 0da7941 tetap histori. README UTS c50a717 sudah dipush, konflik diselesaikan melalui 968a4c0, lalu PR #11 merged pada 372c2f3. Finalisasi ini melanjutkan histori tersebut tanpa mengganti kontribusi anggota, mengubah main atau memindahkan tag.
 
 ### Git untuk anggota kelompok
 
 - **Commit** menyimpan snapshot perubahan terpilih di repository lokal; **push** mengirim commit ke GitHub. File yang belum committed tidak otomatis ikut push.
 - **main** adalah tujuan integrasi kelompok/penyerahan yang harus ditinjau dan diuji; **jovan/integrasi-laravel** menampung integrasi pengembangan yang sekarang dapat dicoba sesuai batas bukti di atas.
 - Pilih branch saat clone seperti tutorial XAMPP/Laragon. Jangan mengganti judul/scope atau mengubah atribusi/identitas author untuk menambah jumlah kontribusi.
-- **Pull Request (PR)** adalah permintaan review untuk menggabungkan branch. Source API sudah terintegrasi di branch ini, tetapi pengujian MySQL/Postman GUI laptop anggota, regresi lengkap dan deliverable UTS belum seluruhnya selesai. Main/tag mvp-rc memerlukan keputusan serta pengujian kelompok tersendiri.
+- **Pull Request (PR)** adalah permintaan review untuk menggabungkan branch. PR #11 sudah merged; finalisasi ini diajukan melalui PR baru untuk ditinjau sebelum main diperbarui. Regresi SQLite dan skenario MariaDB QA tersedia, tetapi pengujian laptop anggota/GUI dan deliverable UTS tetap harus dibuktikan. Tag mvp-rc lama tidak dipindahkan otomatis.
 
 **Mengambil update di laptop anggota, hanya setelah koordinasi:**
 
@@ -1668,7 +1750,7 @@ git pull --ff-only origin jovan/integrasi-laravel
 
 Fetch memperbarui informasi remote; pull --ff-only hanya maju jika histori memungkinkan. Jika ditolak/divergen, hentikan dan koordinasikan, **bukan** force push/rebase/merge otomatis. Setelah update, baca perubahan dependency/schema; Composer install/npm ci/build dilakukan sesuai kebutuhan, sedangkan migration/seeder existing tidak dijalankan sembarangan. Jangan menyalin .env orang lain.
 
-Setiap staging, commit, push, PR/merge atau perubahan data tim tetap perlu persetujuan yang sesuai. Fokus berikutnya adalah uji instalasi MySQL, CRUD serta API/Postman GUI di mesin anggota, kemudian review suite regresi, bukan memaksakan commit kecil yang membuat snapshot tidak konsisten. Tidak ada operasi Git tulis dalam tugas pembaruan README ini.
+Setiap staging, commit, push, PR/merge, perubahan tag atau data tim memerlukan persetujuan. Review paket source/test/dokumentasi, hasil pengujian dan risiko privasi sebelum merge. Pertahankan histori PR #11, pekerjaan lokal anggota dan tag mvp-rc lama; jangan menggunakan force push untuk menyamakan branch.
 
 Atribusi mengikuti pekerjaan sebenarnya: Refan prototype/UI, Kent rancangan awal, Jovan integrasi Laravel, Juni dokumentasi/laporan. Tabel B/F membedakan peran, artefak dan batas verifikasi. Jangan menyimpulkan kontribusi hanya dari author satu commit besar, menghitung alias yang belum dipetakan sebagai orang berbeda, atau membuat co-author yang tidak sesuai.
 
@@ -1679,17 +1761,17 @@ Atribusi mengikuti pekerjaan sebenarnya: Refan prototype/UI, Kent rancangan awal
 ### Keterbatasan yang tidak diselesaikan oleh dokumentasi
 
 - **F04 / pengakuan lintas periode:** IuranService::verify memeriksa periode tagihan terbuka, tetapi tanggal ledger otomatis adalah hari persetujuan. Belum sepenuhnya memeriksa periode tanggal pengakuan yang berbeda/tertutup/overlap. Ini risiko aturan bisnis nyata yang perlu keputusan tim dan tes khusus, bukan otomatis selesai karena saldo antarhalaman sama.
-- Timezone app default UTC, sedangkan tanggal cetak PDF WIB; batas hari/periode perlu kesepakatan. Jangan mengedit status/tanggal langsung di SQL untuk memaksa demo.
+- Timezone sudah **Asia/Jakarta**. Periode dibuat idempoten saat Dashboard dibuka, bukan scheduler tengah malam. Saldo awal Rp0, tanpa carry-forward, penutupan periode lama, perubahan tanggal transaksi tersimpan atau tagihan otomatis.
 - Penerbitan tagihan massal, alur tunai langsung oleh Admin atas nama anggota, tutup buku/carry-forward lengkap, reset password mandiri, notifikasi nyata, audit histori nilai lama–baru dan arsip PDF permanen belum tersedia sebagai fitur lengkap.
 - Badge/sidebar/notifikasi tertentu dan ilustrasi login masih simulasi; status iuran Data Anggota masih Belum terhubung. Ini berbeda dari data kas/tagihan/pembayaran operasional. Preview lokal memang mock dan tidak membuktikan backend.
 - Bukti transfer privat berupa gambar JPEG/PNG/WebP maksimal 5 MB; penerimaan tunai/mutasi diperiksa **manual**, tidak ada payment gateway atau API bank.
 - Laporan/PDF memakai data saat request dan periode terpilih, maksimal 2.000 transaksi untuk PDF; bukan arsip beku. Perubahan transaksi antara membuka HTML dan meminta PDF bisa mengubah isinya.
-- Bootstrap belum seluruh halaman; font/ikon masih eksternal. Clean clone, E2E seluruh fitur setelah Bootstrap, pengujian GUI Postman terbaru, locking MariaDB multiproses serta deliverable main/tag/PR tidak boleh dinyatakan lulus hanya dari README/fixture/build.
+- Bootstrap belum seluruh halaman; font/ikon masih eksternal. SQLite dan skenario MariaDB/HTTP/browser/Postman QA punya bukti terpisah, tetapi fresh clone terbaru laptop anggota, GUI Postman, semua race approval dan demo tag/production belum dibuktikan.
 - Arsip SQL historis Kent yang sudah memiliki versi di GitHub memerlukan **review privasi bersama pemilik data/kelompok** karena temuan data pengguna dan hash password. Integrasi API tidak menyelesaikan risiko publikasi tersebut; jangan membagikan ulang data/hash atau mengubah histori/arsip tanpa persetujuan penanganan terpisah.
 
 ### Rujukan — bedakan yang tersedia di branch dan yang masih lokal
 
-Tautan di bawah hanya menunjuk path yang sudah tercatat pada checkpoint. Jika file tracked juga diubah secara lokal, pembaca GitHub memperoleh versi checkpoint, bukan otomatis versi lokal terbaru. Path dokumen tanpa tautan adalah catatan lokal yang belum dipush; disebut untuk menjaga konteks, **bukan syarat instalasi dan bukan tautan yang seharusnya tersedia pada clone**.
+Tautan berikut menunjuk source/dokumen yang disertakan pada branch ini. Bukti QA privat dan dokumen kerja yang tidak didistribusikan disebut secara terpisah; keduanya tidak otomatis tersedia setelah clone.
 
 - Persyaratan: [ketentuan UTS](docs/referensi-dosen/Ketentuan-UTS-PWL.pdf), [kontrak kuliah](docs/referensi-dosen/Modul-01-Kontrak-Kuliah.pdf), [requirements/UIUX](docs/referensi-dosen/Modul-02-Requirements-UIUX.pdf), [Requirement Kelompok 4 DRAFT](docs/referensi-dosen/Requirement-KasOrg-Kelompok4-DRAFT.pdf), [checklist](docs/KASORG_UTS_CHECKLIST.md), [roadmap](docs/KASORG_ROADMAP_16_MINGGU.md).
 - Memulai konteks: [AGENTS.md](AGENTS.md), [CODEX_START_HERE](docs/CODEX_START_HERE.md). Keduanya panduan, bukan bukti fitur selesai.
@@ -1699,6 +1781,6 @@ Tautan di bawah hanya menunjuk path yang sudah tercatat pada checkpoint. Jika fi
 - API yang sudah ikut clone: [panduan Postman](postman/README.md), [collection 13 request](postman/KasOrg-UTS.postman_collection.json), [environment contoh tanpa kredensial](postman/KasOrg-Local.example.postman_environment.json). Catatan API/frontend/audit yang masih lokal: `docs/API_TAHAP_6A.md`, `docs/MIGRASI_BOOTSTRAP_MVP.md`, `docs/AUDIT_FINAL_UTS_KASORG.md`.
 - [panduan.md](docs/panduan.md) milik anggota dokumentasi masih catatan awal, bukan pengganti panduan instalasi/laporan UTS lengkap.
 
-Dokumen tahap/checklist adalah snapshot historis. Contohnya, audit mendahului error 404/500 kustom, panduan migrasi mendahului build sukses, dan checklist/catatan API awal masih menyebut 50 assertion serta beberapa status lama. [Panduan Postman yang sudah committed](postman/README.md) mencatat **51 assertions**, memisahkan bukti historis integrator dari uji SQLite terisolasi, dan menjelaskan setup MySQL masing-masing. Gunakan source checkpoint **0da7941** serta revisi lokal dan bukti sesuai tanggal/snapshot; jangan menganggap checklist lama, rencana penghapusan SQL atau hasil pada working tree sebagai kondisi GitHub terbaru.
+Dokumen tahap/checklist adalah snapshot historis; sebagian masih menyebut 50 assertions, build belum selesai atau API belum tersedia. Collection sekarang memiliki 51 assertions. Gunakan metadata GitHub dan bukti lokal 10 Desember yang dipisahkan; jangan menganggap catatan staged sebagai kondisi remote atau izin publikasi SQL.
 
-**Batas resolusi ini:** hanya README.md pada clone sementara yang diedit berdasarkan perbandingan kedua branch dan hasil uji yang sudah tersedia. Tidak membuka .env aktif, mengakses database, membaca ulang/mengubah SQL historis, mengubah source aplikasi/index XAMPP, menjalankan migration/seeder/build/test/browser/runner, atau melakukan commit/push/merge PR. Angka pengujian historis tetap sama dan bukan hasil ulang resolusi ini. Sebelum demo pada laptop anggota, isi checklist instalasi, CRUD dan Postman pada MySQL secara nyata. Integrasi API sudah dipush; bukti SQLite bukan pengganti pengujian MySQL/GUI, regresi penuh, PR/main/tag atau kesiapan production.
+**Batas finalisasi ini:** audit GitHub, metadata database utama secara read-only, konfigurasi privat tanpa membagikan nilai rahasia, bukti QA dan fault error terkontrol. `.env` utama, data operasional, SQL, index Git dan histori tidak diubah. Migration/seeder instalasi kosong memakai SQLite RAM, bukan database utama. Staging, commit, push, perubahan main/tag dan publikasi bukti tetap memerlukan persetujuan.
