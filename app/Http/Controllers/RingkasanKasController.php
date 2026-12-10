@@ -9,12 +9,15 @@ use App\Models\Periode;
 use App\Models\TagihanIuran;
 use App\Models\User;
 use App\Services\RingkasanKasService;
+use App\Services\PeriodeBulananService;
 use Illuminate\Support\Facades\Gate;
 
 class RingkasanKasController extends Controller
 {
     public function dashboard(RingkasanKasRequest $request, RingkasanKasService $service)
     {
+        // Pembuatan periode hanya pada portal; endpoint ringkasan API tetap read-only.
+        app(PeriodeBulananService::class)->ensureCurrent();
         $scope = $service->scope($request->validated());
         $summary = $service->summary($scope);
         $isAdmin = $request->user()->isAdmin();

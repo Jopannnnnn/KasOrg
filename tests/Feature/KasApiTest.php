@@ -106,6 +106,9 @@ class KasApiTest extends TestCase
             throw new \RuntimeException('Tidak tersedia tahun fixture sebelum batas TIMESTAMP MariaDB 10.4.');
         }
         $this->period = Periode::create(['tahun' => $year, 'bulan' => 1, 'tanggal_mulai' => "$year-01-01", 'tanggal_selesai' => "$year-01-31", 'status' => 'terbuka', 'saldo_awal' => '0']);
+        // Dashboard boleh menyiapkan periode berjalan; fixture harus berada pada
+        // bulan yang sama agar assertion API read-only tetap ketat dan relevan.
+        $this->travelTo($this->period->tanggal_mulai->copy()->addDays(14));
         KategoriTransaksi::firstOrCreate(['nama' => 'Iuran anggota', 'jenis' => 'pemasukan'], ['is_sistem' => true]);
         $this->actingAs($this->admin);
     }

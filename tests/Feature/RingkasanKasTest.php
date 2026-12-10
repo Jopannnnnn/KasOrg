@@ -54,6 +54,30 @@ class RingkasanKasTest extends TestCase
 
     private array $tables = ['roles', 'users', 'jenis_iuran', 'periode', 'tagihan_iuran', 'pembayaran_iuran', 'transaksi_kas', 'kategori_transaksi'];
 
+    public function test_monthly_period_uses_jakarta_boundary_zero_balance_and_preserves_history(): void
+    {
+        $before = DB::table('periode')->where('id', $this->period->id)->first();
+        $service = app(\App\Services\PeriodeBulananService::class);
+        // 17:00 UTC sudah masuk tanggal 1 Januari di Jakarta.
+        $this->travelTo(\Carbon\Carbon::parse('2031-12-31 16:59:59', 'UTC'));
+        $december = $service->ensureCurrent();
+        $this->assertSame('2031-12-01', $december->tanggal_mulai->toDateString());
+        $this->travelTo(\Carbon\Carbon::parse('2031-12-31 17:00:00', 'UTC'));
+        $january = $service->ensureCurrent();
+        $this->assertSame('2032-01-01', $january->tanggal_mulai->toDateString());
+        $this->assertSame('2032-01-31', $january->tanggal_selesai->toDateString());
+        $this->assertSame('0.00', $january->saldo_awal);
+        $this->assertSame($january->id, $service->ensureCurrent()->id);
+        $this->assertEquals($before, DB::table('periode')->where('id', $this->period->id)->first());
+        $january->update(['status' => Periode::DITUTUP, 'saldo_akhir_snapshot' => '123.45']);
+        $this->assertSame(Periode::DITUTUP, $service->ensureCurrent()->status);
+        $this->assertSame('123.45', $january->fresh()->saldo_akhir_snapshot);
+        $this->travelTo(\Carbon\Carbon::parse('2032-02-01', 'Asia/Jakarta'));
+        $this->assertSame('2032-02-29', $service->ensureCurrent()->tanggal_selesai->toDateString());
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+        $this->travelBack();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -112,6 +136,8 @@ class RingkasanKasTest extends TestCase
             throw new \RuntimeException('Tidak tersedia tahun fixture sebelum batas TIMESTAMP MariaDB 10.4.');
         }
         $this->period = Periode::create(['tahun' => $year, 'bulan' => 1, 'tanggal_mulai' => "$year-01-01", 'tanggal_selesai' => "$year-01-31", 'status' => 'terbuka', 'saldo_awal' => '0']);
+        // Tanggal fixture harus konsisten dengan bulan dashboard yang diuji.
+        $this->travelTo($this->period->tanggal_mulai->copy()->addDays(14));
         KategoriTransaksi::firstOrCreate(['nama' => 'Iuran anggota', 'jenis' => 'pemasukan'], ['is_sistem' => true]);
         $this->actingAs($this->admin);
     }
@@ -378,7 +404,9 @@ class RingkasanKasTest extends TestCase
         // Kosong total hanya di fixture SQLite RAM; periode development asli tidak dihapus.
         if (! $this->live) {
             $this->period->delete();
-            $this->get(route('admin.dashboard'))->assertOk()->assertSee('Belum ada periode')->assertSee('Rp 0,00');
+            $this->get(route('admin.dashboard'))->assertOk()->assertSee('Januari 2030')->assertSee('Rp 0,00');
+            $this->assertSame(1, Periode::count());
+            $this->assertSame('0.00', Periode::firstOrFail()->saldo_awal);
             $this->get(route('admin.transparansi'))->assertOk()->assertSee('Belum ada pengeluaran');
             $this->actingAs($this->member)->get(route('anggota.dashboard'))->assertOk()->assertSee('Belum ada tagihan');
         }
